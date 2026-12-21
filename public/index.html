@@ -116,6 +116,7 @@ section.band{padding:72px 0 0}
 .was{color:var(--soft);text-decoration:line-through;font-size:14px;margin-left:6px}
 .tag{align-self:flex-start;background:var(--hot);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
 .prod .btn{margin-top:auto;background:var(--ice);color:var(--ink)}
+.buy{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:var(--hot);color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:0 14px;text-align:center}.buy+.btn{margin-top:0}
 .prod .btn:hover{background:var(--ink);color:var(--bg)}
 .head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
 </style>
@@ -276,20 +277,21 @@ const icon={
 // Deal cards. Refreshed by a daily scheduled task between the markers below.
 /*DEALS-START*/
 const DEALS_CHECKED='Prices checked on 21 Dec 2026';
+// Each store: [name, price in ₹, exact product page (only pages found in real search results; '' if none)]
 const deals=[
-  {n:'Apple iPhone 16 (128 GB)',i:'phone',s:[['Flipkart',69900],['Croma',69900],['Amazon',76990]],was:79900},
-  {n:'Apple AirPods Pro (2nd gen, USB-C)',i:'buds',s:[['Flipkart',19990]],was:23900},
-  {n:'Samsung 55" Crystal 4K Vision AI TV (2026)',i:'tv',s:[['Amazon',48990],['Flipkart',48990]],was:54900},
-  {n:'Samsung Galaxy Tab S9 FE (Wi-Fi, 128 GB)',i:'tab',s:[['Flipkart',28799]],was:44999},
-  {n:'Noise ColorFit Pro 6 smartwatch',i:'watch',s:[['Noise store',3999],['Amazon',4499]],was:5999},
-  {n:'HP 15s laptop, Ryzen 5, 16 GB, 512 GB SSD',i:'laptop',s:[['Amazon',59990],['Flipkart',69990]],was:66999}
+  {n:'Apple iPhone 16 (128 GB)',i:'phone',s:[['Flipkart',69900,'https://www.flipkart.com/apple-iphone-16-teal-128-gb/p/itmce4bb3f55cc2f'],['Croma',69900,''],['Amazon',76990,'']],was:79900},
+  {n:'Apple AirPods Pro (2nd gen, USB-C)',i:'buds',s:[['Flipkart',19990,'https://www.flipkart.com/apple-airpods-pro-2nd-generation-magsafe-case-usb-c-bluetooth-headset/p/itm60c8f5a308352']],was:23900},
+  {n:'Samsung 55" Crystal 4K Vision AI TV (2026)',i:'tv',s:[['Amazon',48990,'https://www.amazon.in/Samsung-Speakers-Upscaling-Channels-UA55UE85AHULXL/dp/B0GYRRLP87'],['Flipkart',48990,'https://www.flipkart.com/samsung-crystal-4k-vision-ai-138-cm-55-inch-ultra-hd-4k-led-smart-tizen-tv-2026-30w-speakers-upscaling-hdr-10-football-mode-voice-assistance-remote-control-purcolor-metal-stream-design-knox-security-150-free-channels/p/itmcf3b6e1e1fa19']],was:54900},
+  {n:'Samsung Galaxy Tab S9 FE (Wi-Fi, 128 GB)',i:'tab',s:[['Flipkart',28799,'https://www.flipkart.com/samsung-galaxy-tab-s9-fe-6-gb-ram-128-rom-10-9-inch-wi-fi-only-tablet-gray/p/itm4256e3a90dfd0']],was:44999},
+  {n:'Noise ColorFit Pro 6 smartwatch',i:'watch',s:[['Noise store',3999,''],['Amazon',4499,''],['Flipkart',5499,'https://www.flipkart.com/noise-colorfit-pro-6-smartwatch/p/itm40be00bf86921']],was:5999},
+  {n:'HP 15s laptop, Ryzen 5, 16 GB, 512 GB SSD',i:'laptop',s:[['Amazon',59990,''],['Flipkart',69990,'https://www.flipkart.com/hp-ryzen-5-hexa-core-5500u-16-gb-512-gb-ssd-windows-11-home-15s-eq2182au-thin-light-laptop/p/itm09b322c037285']],was:66999}
 ];
 /*DEALS-END*/
 $('dealsNote').textContent=DEALS_CHECKED+'. Tap a deal to have the AI check live prices.';
 const cats=[['Smartphones','phone'],['Laptops','laptop'],['TVs','tv'],['Earbuds & headphones','buds'],['Smartwatches','watch'],['Tablets','tab'],['Cameras','cam'],['Gaming consoles','game'],['Speakers','spk'],['Monitors','mon'],['Air conditioners','ac'],['Refrigerators','fridge'],['Washing machines','wash']];
 $('catGrid').innerHTML=cats.map(([c,i])=>`<button type="button" class="cat" data-cat="${esc(c)}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${icon[i]}</svg><b>${esc(c)}</b></button>`).join('');
 $('catGrid').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)ask(`What is the best value ${b.dataset.cat.toLowerCase()} to buy right now in India, and where is it cheapest? Include EMI and card offers.`,false);};
-$('grid').innerHTML=deals.map((d,k)=>{const b=d.s[0];return `<div class="prod"><div class="pic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">${icon[d.i]}</svg></div><span class="tag">${Math.round((1-b[1]/d.was)*100)}% off</span><h3>${esc(d.n)}</h3><div><span class="price">${inr(b[1])}</span><span class="was">${inr(d.was)}</span></div><span class="note">Lowest at ${esc(b[0])}</span><button class="btn" data-k="${k}">Ask AI about this</button></div>`}).join('');
+$('grid').innerHTML=deals.map((d,k)=>{const b=d.s[0];return `<div class="prod"><div class="pic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">${icon[d.i]}</svg></div><span class="tag">${Math.round((1-b[1]/d.was)*100)}% off</span><h3>${esc(d.n)}</h3><div><span class="price">${inr(b[1])}</span><span class="was">${inr(d.was)}</span></div><span class="note">Lowest at ${esc(b[0])}</span>${(()=>{const u=d.s.find(x=>x[2]);return u?`<a class="buy" href="${esc(u[2])}">Buy on ${esc(u[0])} · ${inr(u[1])} ↗</a>`:''})()}<button class="btn" data-k="${k}">Ask AI about this</button></div>`}).join('');
 
 /* ---------- chat ---------- */
 let msgs=[],watch=[],sample=null,tts=null,dict=null,busy=false,ctrl=null,lastVoice=false;
@@ -365,8 +367,8 @@ function demoAnswer(q){
   const w=q.toLowerCase();
   const d=deals.find(d=>d.n.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2).some(x=>w.includes(x)));
   if(!d)return {t:"Demo mode: live AI isn't available in this view, so I can only show sample deals. Try an iPhone, AirPods, a TV, a tablet, a smartwatch or a laptop."};
-  const s=d.s.map(([store,price])=>({store,price}));
-  return {t:'From our checked deals list ('+DEALS_CHECKED+'). Ask again for a live check once live AI is on.',deal:{demo:1,product:d.n,cheapest:s[0],best:{...s[0],why:'Lowest price we found'},others:s.slice(1),checked:DEALS_CHECKED.replace(/^Prices checked on /,'')}};
+  const s=d.s.map(([store,price,url])=>({store,price,url:url||''}));
+  return {t:'From our checked deals list ('+DEALS_CHECKED+'). Ask again for a live check once live AI is on.',deal:{demo:1,product:d.n,cheapest:s[0],best:{...s[0],why:'Lowest price we found'},others:s.slice(1),checked:DEALS_CHECKED.replace(/^Prices checked on /,''),v:keysFrom(d.s.map(x=>x[2]).filter(Boolean))}};
 }
 function dealHTML(d){
   const row=(lab,o,extra,cls)=>{if(!o||!o.store)return '';const L=link(o.store,d.product,o.url,o.asin,d.v);if(d.finding&&!/^Open/.test(L.l))L.l='Finding exact page… '+L.l.replace(/^\w+ on /,'');
