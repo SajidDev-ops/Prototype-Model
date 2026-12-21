@@ -343,9 +343,19 @@ function isProduct(store,url){
   if(s.includes('flipkart'))return /flipkart\.com\/.*\/p\/itm/.test(u);
   return !/[?&](q|k|text|query|search)=|\/search|\/s\?/.test(u);
 }
-function link(store,product,url,asin){
-  if(/amazon/i.test(store||'')&&/^[A-Z0-9]{10}$/.test(asin||''))return {u:'https://www.amazon.in/dp/'+asin,l:'Open on '+store};
-  if(isProduct(store,url))return {u:url,l:'Open on '+store};
+// A product page counts only if it really came back from the AI's web search (not typed by the AI).
+function keysOf(u){try{const x=new URL(u),k=[],h=x.hostname.replace(/^www\./,'');
+  const a=/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i.exec(x.pathname);if(a)k.push('amz:'+a[1].toUpperCase());
+  const pid=x.searchParams.get('pid');if(pid)k.push(h+':pid:'+pid.toUpperCase());
+  const it=/\/p\/(itm[a-z0-9]+)/i.exec(x.pathname);if(it)k.push(h+':itm:'+it[1].toLowerCase());
+  k.push(h+x.pathname.replace(/\/$/,'').toLowerCase());return k}catch(e){return []}}
+const keysFrom=urls=>[...new Set((urls||[]).flatMap(keysOf))];
+let lastSrc=[];
+function link(store,product,url,asin,V){
+  V=V||[];const seen=u=>keysOf(u).some(k=>V.includes(k));
+  const A=String(asin||'').toUpperCase();
+  if(/amazon/i.test(store||'')&&/^[A-Z0-9]{10}$/.test(A)&&V.includes('amz:'+A))return {u:'https://www.amazon.in/dp/'+A,l:'Open on '+store};
+  if(isProduct(store,url)&&seen(url))return {u:url,l:'Open on '+store};
   const s=(store||'').toLowerCase(),k=Object.keys(SEARCH).find(k=>s.includes(k)),q=encodeURIComponent(product||'');
   if(k)return {u:SEARCH[k]+(k==='myntra'?q.replace(/%20/g,'-'):q),l:'Search on '+store};
   return {u:'https://www.google.com/search?q='+encodeURIComponent((store||'')+' '+(product||'')),l:'Find on '+(store||'web')};
@@ -359,7 +369,7 @@ function demoAnswer(q){
   return {t:'Demo answer with sample prices, not live data.',deal:{demo:1,product:d.n,cheapest:s[0],best:{...s[0],why:'Lowest price in this sample'},others:s.slice(1),checked:'sample data'}};
 }
 function dealHTML(d){
-  const row=(lab,o,extra,cls)=>{if(!o||!o.store)return '';const L=link(o.store,d.product,o.url,o.asin);if(d.finding&&!/^Open/.test(L.l))L.l='Finding exact page… '+L.l.replace(/^\w+ on /,'');
+  const row=(lab,o,extra,cls)=>{if(!o||!o.store)return '';const L=link(o.store,d.product,o.url,o.asin,d.v);if(d.finding&&!/^Open/.test(L.l))L.l='Finding exact page… '+L.l.replace(/^\w+ on /,'');
     return `<div class="${cls}"><div class="dl"><small>${lab}</small><b>${esc(o.store)}</b>${o.price?`<span class="pp">${inr(o.price)}</span>`:''}${extra?`<em>${esc(extra)}</em>`:''}</div><a class="go" href="${esc(L.u)}">${esc(L.l)} ↗</a></div>`;};
   let h='<div class="deal">';
   if(d.product)h+=`<div class="pn">${esc(d.product)}</div>`;
@@ -399,7 +409,7 @@ async function ask(q,voice){
       const hist=msgs.slice(0,-1).slice(-8).map(m=>(m.r==='u'?'Shopper: ':'DealMind: ')+m.t+(m.deal&&m.deal.product?' ['+m.deal.product+']':'')).join('\n');
       lim=await sample.limits().catch(()=>({}));
       ctrl=new AbortController();
-      v=await sample.json(`${SYS}\n\nConversation so far:\n${hist}\n\nAnswer the shopper's last message.`,{webSearch:!!lim.webSearch,cache:false,signal:ctrl.signal});
+      v=await sampleJ(`${SYS}\n\nConversation so far:\n${hist}\n\nAnswer the shopper's last message.`,{webSearch:!!lim.webSearch,cache:false,signal:ctrl.signal});
     }else if(serverAI){
       const history=msgs.slice(0,-2).slice(-8).map(m=>({r:m.r,t:m.t+(m.deal&&m.deal.product?' ['+m.deal.product+']':'')}));
       v=await askServer({mode:'deal',q,history});
@@ -407,7 +417,7 @@ async function ask(q,voice){
     if(!v||typeof v!=='object')throw {code:'bad'};
     a.t=String(v.reply||v.question||'Here is what I found.');
     [v.cheapest,v.best,...(Array.isArray(v.others)?v.others:[])].forEach(o=>{if(o&&o.url&&/amazon/i.test(o.store||'')){const m=/\/dp\/([A-Z0-9]{10})/i.exec(o.url);if(m)o.asin=m[1].toUpperCase();}});
-    if(v.cheapest&&v.cheapest.store)a.deal={product:v.product,cheapest:v.cheapest,best:v.best,others:Array.isArray(v.others)?v.others:[],tip:v.tip,checked:v.checked||'just now',history:Array.isArray(v.history)?v.history:[],lowest:v.lowest,prediction:v.prediction,card_offers:Array.isArray(v.card_offers)?v.card_offers:[],emi:Array.isArray(v.emi)?v.emi:[]};
+    if(v.cheapest&&v.cheapest.store)a.deal={product:v.product,cheapest:v.cheapest,best:v.best,others:Array.isArray(v.others)?v.others:[],tip:v.tip,checked:v.checked||'just now',history:Array.isArray(v.history)?v.history:[],lowest:v.lowest,prediction:v.prediction,card_offers:Array.isArray(v.card_offers)?v.card_offers:[],emi:Array.isArray(v.emi)?v.emi:[],v:keysFrom(lastSrc)};
     if(!lim.webSearch)a.t+='\n(Live web search is not available in this view, so these prices come from memory and may be out of date.)';
   }catch(e){
     if(e&&e.code==='rate_limited')a.t='Too many questions at once. Please wait a moment and try again.';
@@ -422,15 +432,15 @@ async function ask(q,voice){
 }
 // Second pass: find the exact listing page for any store whose link is missing or is a search page
 async function fixLinks(d){
-  const rows=[d.cheapest,d.best,...(d.others||[])].filter(o=>o&&o.store&&!(/amazon/i.test(o.store)&&/^[A-Z0-9]{10}$/.test(o.asin||''))&&!isProduct(o.store,o.url));
+  const rows=[d.cheapest,d.best,...(d.others||[])].filter(o=>o&&o.store&&!/^Open/.test(link(o.store,d.product,o.url,o.asin,d.v).l));
   if(!rows.length)return;
   const stores=[...new Set(rows.map(o=>o.store))];
   d.finding=1;render();
   try{
-    let v;
+    let v;lastSrc=[];
     if(sample){
       const lim=await sample.limits().catch(()=>({}));
-      v=await sample.json(`Search the web and find the exact product listing page for "${d.product}" on each of these Indian stores: ${stores.join(', ')}.
+      v=await sampleJ(`Search the web and find the exact product listing page for "${d.product}" on each of these Indian stores: ${stores.join(', ')}.
 The link must be the single product page for that exact model on the store's own website, where the shopper can see the price and click Buy. Not a search results page, not a category page, not a review or news article.
 Amazon links look like https://www.amazon.in/<name>/dp/<ASIN>. Flipkart links look like https://www.flipkart.com/<name>/p/itm<id>?pid=<id>.
 Return ONLY JSON: {"links":[{"store":"","url":"","asin":""}]}. asin = 10-character Amazon product ID for Amazon, else "". If you cannot find a real link for a store, use "" for url. Never make up a link.`,{webSearch:!!lim.webSearch,cache:false});
@@ -442,9 +452,12 @@ Return ONLY JSON: {"links":[{"store":"","url":"","asin":""}]}. asin = 10-charact
         const m=/\/dp\/([A-Z0-9]{10})/i.exec(f.url||'');if(m&&/amazon/i.test(o.store))o.asin=m[1].toUpperCase();
       });
     });
+  d.v=[...new Set([...(d.v||[]),...keysFrom(lastSrc)])];
   }catch(e){}
   delete d.finding;render();save();
 }
+async function sampleJ(p,o){const r=await sample(p,o);lastSrc=(r.sources||[]).map(x=>x&&x.url).filter(Boolean);
+  const t=r.text||'',a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)throw {code:'bad'};return JSON.parse(t.slice(a,b+1));}
 function speak(t){tts.speak(t.slice(0,1900)).catch(()=>{});}
 // On your own website (not inside Claude), the AI runs on your server: POST /api/ask
 let serverAI=!window.claude?.use;
@@ -452,6 +465,7 @@ async function askServer(body){
   const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){if(d.code==='ai_not_configured')serverAI=false;throw {code:d.code||'server',message:d.error};}
+  lastSrc=Array.isArray(d.sources)?d.sources:[];
   return d.value;
 }
 

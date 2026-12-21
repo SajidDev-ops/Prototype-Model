@@ -184,7 +184,15 @@ async function callClaude(system, userText, maxSearches) {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error((data.error && data.error.message) || 'AI request failed'); e.status = r.status; throw e; }
     if (data.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: data.content }); continue; }
-    return (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    // Real page addresses that came back from the web search (used to check the store links the AI gives).
+    const sources = [];
+    for (const b of data.content || []) {
+      if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(r => r && r.url && sources.push(r.url));
+      if (b.type === 'text' && Array.isArray(b.citations)) b.citations.forEach(c => c && c.url && sources.push(c.url));
+    }
+    for (const m of messages) if (Array.isArray(m.content)) for (const b of m.content)
+      if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(r => r && r.url && sources.push(r.url));
+    return { text: (data.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), sources: [...new Set(sources)] };
   }
   throw new Error('AI took too long');
 }
@@ -202,16 +210,16 @@ api.post('/ask', optionalUser, askLimiter, async (req, res) => {
       const product = clip(req.body.product, 200);
       const stores = (Array.isArray(req.body.stores) ? req.body.stores : []).slice(0, 6).map(x => clip(x, 40)).filter(Boolean);
       if (!product || !stores.length) return res.status(400).json({ error: 'Missing product or stores.' });
-      const text = await callClaude('You find exact product listing links on Indian online stores. Reply with JSON only.', linksPrompt(product, stores), 4);
-      return res.json({ value: parseJSON(text) });
+      const out = await callClaude('You find exact product listing links on Indian online stores. Reply with JSON only.', linksPrompt(product, stores), 4);
+      return res.json({ value: parseJSON(out.text), sources: out.sources });
     }
     const q = clip(req.body.q, 500).trim();
     if (!q) return res.status(400).json({ error: 'Ask a question.' });
     const history = (Array.isArray(req.body.history) ? req.body.history : []).slice(-8)
       .map(m => (m && m.r === 'u' ? 'Shopper: ' : 'DealMind: ') + clip(m && m.t, 600)).join('\n');
-    const text = await callClaude(DEAL_SYSTEM,
+    const out = await callClaude(DEAL_SYSTEM,
       `Today is ${new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long' })}.\n\nConversation so far:\n${history}\nShopper: ${q}\n\nAnswer the shopper's last message.`, 6);
-    res.json({ value: parseJSON(text) });
+    res.json({ value: parseJSON(out.text), sources: out.sources });
   } catch (err) {
     console.error('ask failed:', err.status || '', err.message);
     const busy = err.status === 429 || err.status === 529;
