@@ -198,7 +198,12 @@ module.exports = function tracker(ctx) {
         `INSERT INTO price_points (product_id, store, price, source, recorded_at) VALUES (?, ?, ?, 'live', CURDATE())
          ON DUPLICATE KEY UPDATE price=LEAST(price, VALUES(price))`, [p.id, o.store, o.price]);
     }
-    for (const h of (Array.isArray(v.history) ? v.history : []).slice(-12)) {
+    // History the AI made up tends to move in perfectly even steps (e.g. exactly -500 every month): skip that.
+    let hist = (Array.isArray(v.history) ? v.history : []).slice(-12).filter(h => h && +h.price > 0);
+    const steps = hist.slice(1).map((h, i) => Math.round(+h.price - +hist[i].price));
+    if (hist.length >= 4 && new Set(steps).size <= Math.ceil(steps.length / 3)) hist = [];
+    await db.execute(`DELETE FROM price_points WHERE product_id = ? AND source = 'web'`, [p.id]);
+    for (const h of hist) {
       const d = monthToDate(h && h.month), price = Math.round(+(h && h.price) || 0);
       if (d && price > 0 && d < new Date())
         await db.execute(`INSERT IGNORE INTO price_points (product_id, store, price, source, recorded_at) VALUES (?, 'Lowest online', ?, 'web', ?)`,
