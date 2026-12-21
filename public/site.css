@@ -1,0 +1,24 @@
+/* Shared look for DealMind's tracker pages (product, deals). */
+:root{color-scheme:light dark;--bg:light-dark(#f7fbfd,#041a24);--ice:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#4a6470,#9bb8c4);--card:light-dark(#ffffff,#0a2b38);--line:light-dark(#c9e2ec,#174152);--hot:#ff2e7e;--deep:#06222e;--glow:#5fe3ff;--good:light-dark(#0a8f5b,#3fd28f);--warn:light-dark(#b35c00,#ffb15c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}button,input,select{font:inherit;font-size:16px}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.note{font-size:13px;color:var(--soft)}
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;text-decoration:none}
+.dot{width:22px;height:22px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--glow) 35%,var(--hot));box-shadow:0 0 16px var(--glow)}
+nav.top .links{display:flex;gap:18px;margin-left:auto;align-items:center}
+nav.top .links a{text-decoration:none;font-weight:600;white-space:nowrap}
+.btn{border:0;border-radius:999px;padding:12px 22px;min-height:46px;font-weight:600;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.hot{background:var(--hot);color:#fff}.btn.ghost{background:var(--ice);color:var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+.find{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;max-width:760px}
+.find input{flex:1;border:0;background:none;color:var(--ink);padding:10px 14px;outline:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.msg{min-height:1.4em;margin:8px 0 0;font-size:14px;color:var(--hot)}
+@media(max-width:600px){nav.top .links .hide-sm{display:none}.find .btn{padding:10px 14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

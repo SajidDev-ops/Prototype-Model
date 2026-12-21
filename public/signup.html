@@ -30,11 +30,12 @@
       <span class="pw"><input id="confirm" type="password" autocomplete="new-password" required><button type="button" data-t="confirm">Show</button></span></label>
     <button class="btn" id="go">Sign up free</button>
     <p class="msg" id="msg" aria-live="polite"></p>
-    <p class="alt">Already have an account? <a href="/login">Log in</a></p>
+    <p class="alt">Already have an account? <a href="/login" id="toLogin">Log in</a></p>
   </form>
 </main>
 <script>
 {
+const NEXT=(n=>/^\/[^\/]/.test(n||'')?n:'/account')(new URLSearchParams(location.search).get('next'));
 const $=i=>document.getElementById(i),msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'err');};
 document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';});
 $('f').onsubmit=async e=>{
@@ -50,9 +51,10 @@ $('f').onsubmit=async e=>{
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||'Sign up failed.');
     msg('Account created! Taking you to your account…',true);
-    setTimeout(()=>location.href='/account',700);
+    setTimeout(()=>location.href=NEXT,700);
   }catch(err){msg(err.message);$('go').disabled=false;}
 };
+for(const id of ['toSignup','toLogin']){const a=document.getElementById(id);if(a&&NEXT!=='/account')a.href+='?next='+encodeURIComponent(NEXT);}
 }
 </script>
 </body>

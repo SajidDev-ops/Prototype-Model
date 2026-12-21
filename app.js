@@ -266,14 +266,19 @@ api.post('/ask', optionalUser, askLimiter, async (req, res) => {
   }
 });
 
+// ---------- Price tracker (paste a link, price history, deals feed, price-drop alerts) ----------
+const trackerApi = require('./tracker')({ api, db, callAI, parseJSON, clip, optionalUser, requireUser, askLimiter, aiReady, resolveRedirect });
+
 let readyPromise = null;
-const ready = () => (readyPromise ||= setupTables().catch(e => { readyPromise = null; throw e; }));
+const ready = () => (readyPromise ||= setupTables().then(() => trackerApi.setupTrackerTables()).catch(e => { readyPromise = null; throw e; }));
 const whenReady = (req, res, next) => ready().then(() => next()).catch(err => {
   console.error('database not ready:', err.message);
   res.status(503).json({ error: 'Database is not reachable. Check the database settings.' });
 });
 app.use('/api', whenReady, api);
 app.use('/.netlify/functions/api', whenReady, api);
+
+app.use('/api', (err, req, res, next) => { console.error('api error:', err.message); res.status(500).json({ error: 'Something went wrong. Please try again.' }); });
 
 // ---------- Website pages ----------
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));

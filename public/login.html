@@ -26,14 +26,15 @@
       <span class="pw"><input id="password" type="password" autocomplete="current-password" required><button type="button" data-t="password">Show</button></span></label>
     <button class="btn" id="go">Log in</button>
     <p class="msg" id="msg" aria-live="polite"></p>
-    <p class="alt">New to DealMind? <a href="/signup">Create an account</a></p>
+    <p class="alt">New to DealMind? <a href="/signup" id="toSignup">Create an account</a></p>
   </form>
 </main>
 <script>
 {
+const NEXT=(n=>/^\/[^\/]/.test(n||'')?n:'/account')(new URLSearchParams(location.search).get('next'));
 const $=i=>document.getElementById(i),msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'err');};
 document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';});
-fetch('/api/me').then(r=>{if(r.ok)location.href='/account';}).catch(()=>{});
+fetch('/api/me').then(r=>{if(r.ok)location.href=NEXT;}).catch(()=>{});
 $('f').onsubmit=async e=>{
   e.preventDefault();
   const body={email:$('email').value.trim(),password:$('password').value};
@@ -43,9 +44,10 @@ $('f').onsubmit=async e=>{
     const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||'Login failed.');
-    location.href='/account';
+    location.href=NEXT;
   }catch(err){msg(err.message);$('go').disabled=false;}
 };
+for(const id of ['toSignup','toLogin']){const a=document.getElementById(id);if(a&&NEXT!=='/account')a.href+='?next='+encodeURIComponent(NEXT);}
 }
 </script>
 </body>

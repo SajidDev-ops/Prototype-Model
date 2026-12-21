@@ -2,11 +2,24 @@
 
 Owner: Mohammed Sajid
 
+## What DealMind does (BuyHatke-style, electronics only)
+
+- **Paste a link or type a gadget** (home page or /product): price history chart, lowest / average / highest price, a "buy now or wait" verdict, AI prediction of the next lowest price.
+- **Price comparison** across Amazon, Flipkart, Croma, Reliance Digital, Vijay Sales, Tata CLiQ and JioMart. "Buy" opens the exact product page (only links confirmed by the live web search); otherwise "Search" opens that store's search for the exact model.
+- **Price-drop alerts** for members (/account): set a target price; tracked products are re-checked every day.
+- **Deals feed** (/deals): biggest drops below the usual price, by category.
+- **AI chatbot** on the home page for questions.
+
+Price history is built in your MySQL database (tables `products`, `product_offers`, `price_points`, `watches`). Every product someone checks is re-checked automatically about once a day (5 products every 2 hours by default; change with `TRACKER_REFRESH_PER_RUN`). Needs an AI key (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY`).
+
 ## What's inside
 
 | File | What it does |
 |---|---|
-| `app.js` | The sign up, log in and log out code (used everywhere) |
+| `app.js` | Sign up, log in, AI chatbot (used everywhere) |
+| `tracker.js` | Price tracker: link lookup, price history, deals feed, price alerts, daily re-check |
+| `public/product.html` | Product page: price history chart, store comparison, track price |
+| `public/deals.html` | Deals feed by category |
 | `server.js` | Runs the site on your computer or on Railway |
 | `netlify/functions/api.js` + `netlify.toml` | Runs the site on Netlify |
 | `schema.sql` | Creates the MySQL database and tables |

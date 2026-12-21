@@ -16,10 +16,20 @@ body{display:block}
 .card small{color:var(--soft);display:block;font-size:13px}.card b{font-size:17px;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .btn.ghost{background:var(--ice);color:var(--ink)}
+h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px;margin:36px 0 12px}
+.wl{display:flex;flex-direction:column;gap:10px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.it.hit{outline:2px solid var(--hot)}
+.it a.name{font-weight:600;text-decoration:none}
+.it small{color:var(--soft);font-size:13px;display:block}
+.it .now{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:700;text-align:end}
+.it .drop{color:var(--hot);font-weight:700}
+.it button{border:0;background:none;color:var(--soft);font-size:13px;cursor:pointer;padding:6px 0;min-height:36px;text-align:start}
+.empty{color:var(--soft)}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="/"><span class="dot"></span>DealMind</a><a class="link" href="/">Find deals</a></header>
+<header class="top"><a class="brand" href="/"><span class="dot"></span>DealMind</a><a class="link" href="/deals">Deals</a></header>
 <div class="wrap">
   <h1 id="hi">Loading your account…</h1>
   <div class="card" id="card" hidden>
@@ -29,7 +39,10 @@ body{display:block}
     <div><small>Member since</small><b id="c"></b></div>
     <div><small>Last login</small><b id="l"></b></div>
   </div>
-  <div class="row"><a class="btn" href="/" style="text-decoration:none">Ask the AI for a deal</a><button class="btn ghost" id="out">Log out</button></div>
+  <h2>Your price alerts</h2>
+  <div class="wl" id="wl"><p class="empty">Loading…</p></div>
+  <p class="empty" style="font-size:13px;margin-top:10px">We re-check tracked products every day. Email alerts are coming soon.</p>
+  <div class="row"><a class="btn" href="/" style="text-decoration:none">Find a product to track</a><button class="btn ghost" id="out">Log out</button></div>
 </div>
 <script>
 {
@@ -40,6 +53,21 @@ fetch('/api/me').then(r=>r.ok?r.json():Promise.reject()).then(({user})=>{
   $('n').textContent=user.name;$('e').textContent=user.email;$('p').textContent=user.phone||'—';
   $('c').textContent=fmt(user.created_at);$('l').textContent=fmt(user.last_login_at);$('card').hidden=false;
 }).catch(()=>{location.href='/login';});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>n==null?'—':'₹'+Number(n).toLocaleString('en-IN');
+function loadWatch(){
+  fetch('/api/watchlist').then(r=>r.ok?r.json():null).then(d=>{
+    if(!d)return;
+    const hits=d.items.filter(x=>x.hit).length;
+    if(hits)$('hi').textContent+=` · ${hits} price drop${hits>1?'s':''}!`;
+    $('wl').innerHTML=d.items.length?d.items.map(x=>`<div class="it ${x.hit?'hit':''}">
+      <div><a class="name" href="/product?id=${+x.id}">${esc(x.name)}</a><small>${x.hit?'<span class="drop">Below your price! </span>':''}Alert below ${inr(x.target_price)} · checked ${esc(fmt(x.last_checked_at))}</small>
+        <button type="button" data-rm="${+x.id}">Stop tracking</button></div>
+      <div class="now">${inr(x.current)}</div></div>`).join(''):'<p class="empty">You are not tracking anything yet. Open any product and tap <b>Track price</b>.</p>';
+  }).catch(()=>{});
+}
+$('wl').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;await fetch('/api/watch/'+b.dataset.rm,{method:'DELETE'}).catch(()=>{});loadWatch();};
+loadWatch();
 $('out').onclick=async()=>{await fetch('/api/logout',{method:'POST'}).catch(()=>{});location.href='/login';};
 }
 </script>

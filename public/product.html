@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price history · DealMind</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+main{padding:22px 0 80px}
+.searchrow{margin-bottom:22px}
+.state{padding:60px 0;text-align:center;color:var(--soft)}
+.spinner{width:44px;height:44px;border-radius:50%;margin:0 auto 16px;background:radial-gradient(circle at 35% 30%,#fff,var(--glow) 35%,var(--hot));box-shadow:0 0 26px var(--glow);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.chip{display:inline-block;background:var(--ice);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+.head h1{font-size:clamp(26px,3.6vw,38px)}
+.checked{margin-top:8px}
+.pricebox{background:var(--deep);color:#e6f4f9;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.pricebox small{color:#9bc7d6}
+.big{font-family:"Space Grotesk",system-ui,sans-serif;font-size:44px;font-weight:700;line-height:1}
+.big s{font-size:18px;color:#7fa7b5;font-weight:500;margin-left:8px}
+.off{display:inline-block;background:var(--hot);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-left:8px;vertical-align:middle}
+.verdict{border-radius:16px;padding:14px 16px;font-weight:600;margin:18px 0 0}
+.verdict.buy,.verdict.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.verdict.wait{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.verdict.info{background:var(--ice)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat small{color:var(--soft);font-size:13px;font-weight:600}.stat b{display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px}
+.stat.low b{color:var(--good)}.stat.high b{color:var(--warn)}
+section.blk{margin-top:26px}
+section.blk h2{font-size:24px;margin-bottom:12px}
+#chart{width:100%;height:280px;display:block}
+#chart text{font-size:12px;fill:var(--soft);font-family:Inter,sans-serif}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.cmp{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.row.best{outline:2px solid var(--hot)}
+.row b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px}
+.row .tag{font-size:12px;font-weight:600;color:var(--hot);display:block}
+.row .diff{font-size:13px;color:var(--soft)}
+.row .oos{font-size:12px;color:var(--warn);font-weight:600}
+.track{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.track input{flex:1 1 140px;border:1px solid rgba(155,199,214,.5);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:11px 16px;min-height:46px}
+.pricebox .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+#trackMsg{color:var(--glow);font-size:14px;min-height:1.3em;margin:0}
+.pred{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pred .card b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;display:block;margin:4px 0}
+@media(max-width:600px){.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:18px}.big{font-size:36px}}
+@media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.row .mid{grid-column:1}.row .btn{grid-row:1/3;grid-column:2}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="/"><span class="dot"></span>DealMind</a>
+  <div class="links"><a href="/deals">Deals</a><a href="/" class="hide-sm">Ask AI</a><a href="/login" id="navAcc">Log in</a></div>
+</div></nav>
+<main class="wrap">
+  <form class="find searchrow" id="find"><input id="q" placeholder="Paste an Amazon or Flipkart link, or type a gadget" aria-label="Product link or name" autocomplete="off"><button class="btn hot">Check price</button></form>
+  <div id="view"><div class="state"><div class="spinner"></div>Loading…</div></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>n==null?'—':'₹'+Number(n).toLocaleString('en-IN');
+const when=s=>{try{const d=new Date(s);return d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}};
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
+let data=null,me=null;
+
+fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(d){me=d.user;$('navAcc').textContent='My account';$('navAcc').href='/account';if(data)render();}}).catch(()=>{});
+
+function state(html){$('view').innerHTML=`<div class="state">${html}</div>`;}
+async function lookup(q){
+  state(`<div class="spinner"></div><b>Checking prices across stores…</b><br>This takes about 15 seconds the first time.`);
+  try{
+    const r=await fetch('/api/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||'Could not check prices right now.');
+    history.replaceState(null,'','/product?id='+d.id);load(d.id);
+  }catch(e){state(`<b>${esc(e.message)}</b><br><br><a class="btn ghost" href="/deals">See today's deals</a>`);}
+}
+async function load(id){
+  try{
+    const r=await fetch('/api/products/'+encodeURIComponent(id));
+    if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Product not found.');
+    data=await r.json();document.title=data.name+' price history · DealMind';render();
+  }catch(e){state(`<b>${esc(e.message)}</b>`);}
+}
+
+function render(){
+  const d=data,best=d.offers.find(o=>o.in_stock)||d.offers[0]||{};
+  const mrp=d.mrp&&d.mrp>d.current?d.mrp:null,off=mrp?Math.round((1-d.current/mrp)*100):0;
+  const p=d.prediction,lo=d.lowest_info;
+  $('view').innerHTML=`
+  <div class="head">
+    <div>
+      <span class="chip">${esc(d.category||'Electronics')}</span>
+      <h1>${esc(d.name)}</h1>
+      <div class="note checked">Prices checked ${esc(when(d.checked_at))}. Prices on stores can change at any time.</div>
+      <div class="verdict ${esc(d.verdict.level)}">${esc(d.verdict.text)}</div>
+      <div class="stats">
+        <div class="stat low"><small>Lowest</small><b>${inr(d.lowest)}</b></div>
+        <div class="stat"><small>Average</small><b>${inr(d.average)}</b></div>
+        <div class="stat high"><small>Highest</small><b>${inr(d.highest)}</b></div>
+      </div>
+    </div>
+    <div class="pricebox">
+      <small>Best price now · ${esc(best.store||'')}</small>
+      <div class="big">${inr(d.current)}${mrp?`<s>${inr(mrp)}</s><span class="off">${off}% off</span>`:''}</div>
+      ${best.url?`<a class="btn hot" href="${esc(safeUrl(best.url))}">${best.exact?'Buy on':'Find on'} ${esc(best.store)} ↗</a>`:''}
+      <small>Price-drop alert</small>
+      ${me?`<form class="track" id="trackF"><input id="target" type="number" inputmode="numeric" min="1" placeholder="Alert me below ₹" value="${esc(d.watch?d.watch.target_price:Math.round((d.current||0)*0.95))}" aria-label="Alert me when the price is below"><button class="btn ghost">${d.watch?'Update alert':'Track price'}</button></form>
+        ${d.watch?`<p id="trackMsg">Tracking: we'll flag it in your account when it's below ${inr(d.watch.target_price)}. <a href="#" id="untrack" style="color:#cfe7ef">Stop</a></p>`:'<p id="trackMsg"></p>'}`
+       :`<a class="btn ghost" href="/login?next=${encodeURIComponent(location.pathname+location.search)}">Log in to track this price</a>`}
+    </div>
+  </div>
+
+  <section class="blk card">
+    <h2>Price history</h2>
+    <svg id="chart" role="img" aria-label="Price history chart"></svg>
+    <div class="legend note"><span>${d.history.length} price checks over the last year</span><span>Lowest point shown in green</span></div>
+  </section>
+
+  <section class="blk">
+    <h2>Compare stores</h2>
+    <div class="cmp">${d.offers.map((o,i)=>`
+      <div class="row ${i===0&&o.in_stock?'best':''}">
+        <div>${i===0&&o.in_stock?'<span class="tag">Best price</span>':''}<b>${esc(o.store)}</b>${o.in_stock?'':' <span class="oos">Out of stock</span>'}</div>
+        <div class="mid"><b>${inr(o.price)}</b><div class="diff">${o.price>d.current?inr(o.price-d.current)+' more':'Lowest'}</div></div>
+        <a class="btn ${i===0?'hot':'ghost'}" href="${esc(safeUrl(o.url))}">${o.exact?'Buy':'Search'} ↗</a>
+      </div>`).join('')}
+    </div>
+    <p class="note">"Buy" opens the exact product page. "Search" opens the store's search for this exact model when we couldn't confirm its product page.</p>
+  </section>
+
+  ${(p&&p.when)||(lo&&lo.price)||d.tip?`<section class="blk"><h2>When to buy</h2><div class="pred">
+    ${lo&&lo.price?`<div class="card"><small class="note">Lowest in the last year</small><b>${inr(lo.price)}</b><span class="note">${esc([lo.month,lo.event].filter(Boolean).join(' · '))}</span></div>`:''}
+    ${p&&p.when?`<div class="card"><small class="note">AI prediction: next lowest price</small><b>${esc(p.when)}</b><span class="note">${p.expected_price?'About '+inr(p.expected_price)+'. ':''}${esc(p.reason||'')} ${p.confidence?'Confidence: '+esc(p.confidence)+'.':''}</span></div>`:''}
+    ${d.tip?`<div class="card"><small class="note">Tip</small><b style="font-size:16px;font-family:Inter,sans-serif">${esc(d.tip)}</b></div>`:''}
+  </div><p class="note">Predictions are estimates from past sales, not a guarantee.</p></section>`:''}`;
+  drawChart();
+  const f=$('trackF');if(f)f.onsubmit=track;
+  const u=$('untrack');if(u)u.onclick=async e=>{e.preventDefault();await fetch('/api/watch/'+d.id,{method:'DELETE'}).catch(()=>{});data.watch=null;render();};
+}
+async function track(e){
+  e.preventDefault();const t=+$('target').value;
+  if(!(t>0)){$('trackMsg').textContent='Enter the price you want to pay.';return;}
+  const r=await fetch('/api/watch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:data.id,target:t})}).catch(()=>null);
+  const d=r?await r.json().catch(()=>({})):{};
+  if(r&&r.ok){data.watch={target_price:t};render();}else $('trackMsg').textContent=d.error||'Could not save. Please try again.';
+}
+
+// Price history chart, drawn at the width it has.
+function drawChart(){
+  const svg=$('chart');if(!svg)return;
+  const pts=data.history.map(h=>({t:new Date(h.d+'T00:00:00').getTime(),p:h.price}));
+  const W=svg.clientWidth||600,H=280,L=64,R=14,T=16,B=30;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Not enough history yet. We add a new price every day.</text>`;return;}
+  const t0=pts[0].t,t1=pts[pts.length-1].t||t0+1,ps=pts.map(x=>x.p),mn=Math.min(...ps),mx=Math.max(...ps),pad=(mx-mn)*0.15||mx*0.05;
+  const lo=mn-pad,hi=mx+pad,X=t=>L+(W-L-R)*((t-t0)/((t1-t0)||1)),Y=p=>T+(H-T-B)*(1-(p-lo)/(hi-lo));
+  const line=pts.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x.p).toFixed(1)).join(' ');
+  const area=line+` L${X(t1).toFixed(1)} ${H-B} L${X(t0).toFixed(1)} ${H-B} Z`;
+  const ticks=[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${inr(Math.round(v/100)*100)}</text>`).join('');
+  const months=[];const seen=new Set();pts.forEach(x=>{const k=new Date(x.t).toLocaleString('en-IN',{month:'short',year:'2-digit'});if(!seen.has(k)){seen.add(k);months.push([x.t,k]);}});
+  const step=Math.ceil(months.length/Math.max(2,Math.floor((W-L)/70)));
+  const xl=months.filter((m,i)=>i%step===0).map(([t,k])=>{const x=X(t),an=x>W-R-30?'end':x<L+30?'start':'middle';return `<text x="${x}" y="${H-8}" text-anchor="${an}">${esc(k)}</text>`}).join('');
+  const low=pts.find(x=>x.p===mn),last=pts[pts.length-1];
+  svg.innerHTML=`<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff2e7e" stop-opacity=".25"/><stop offset="1" stop-color="#ff2e7e" stop-opacity="0"/></linearGradient></defs>
+    ${ticks}<path d="${area}" fill="url(#g)"/><path d="${line}" fill="none" stroke="#ff2e7e" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map(x=>`<circle cx="${X(x.t)}" cy="${Y(x.p)}" r="3" fill="#ff2e7e"><title>${esc(new Date(x.t).toLocaleDateString('en-IN'))}: ${inr(x.p)}</title></circle>`).join('')}
+    <circle cx="${X(low.t)}" cy="${Y(low.p)}" r="6" fill="var(--good)"/><text x="${Math.min(W-R-60,Math.max(L+40,X(low.t)))}" y="${Math.min(H-B-6,Y(low.p)+20)}" text-anchor="middle" style="fill:var(--good);font-weight:600">Lowest ${inr(low.p)}</text>
+    <circle cx="${X(last.t)}" cy="${Y(last.p)}" r="6" fill="var(--ink)"/>${xl}`;
+}
+const ro=new ResizeObserver(()=>{if(data)drawChart();});ro.observe(document.body);
+
+$('find').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(q){$('q').value='';lookup(q);}};
+const sp=new URLSearchParams(location.search);
+if(sp.get('id'))load(sp.get('id'));else if(sp.get('q'))lookup(sp.get('q'));else state('Paste an Amazon or Flipkart link above, or type a gadget, to see its price history.');
+}
+</script>
+</body>
+</html>

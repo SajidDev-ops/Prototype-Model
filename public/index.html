@@ -39,7 +39,7 @@ nav ul a{text-decoration:none;color:var(--soft);font-weight:500;white-space:nowr
 </style>
 <nav><div class="wrap">
   <a class="brand" href="#top"><span class="dot"></span>DealMind</a>
-  <ul><li><a href="#cats">Categories</a></li><li><a href="#how">How it works</a></li><li><a href="#picks">Deals</a></li><li><a href="#alerts">Price alerts</a></li><li><a href="#join">Join</a></li></ul>
+  <ul><li><a href="#cats">Categories</a></li><li><a href="#how">How it works</a></li><li><a href="/deals">Deals</a></li><li><a href="#alerts">Price alerts</a></li><li><a href="#join">Join</a></li></ul>
   <a class="navlink" id="navLogin" href="/login">Log in</a><a class="btn hot" id="navSign" href="/signup" style="text-decoration:none">Sign up</a>
 </div></nav>
 
@@ -68,12 +68,12 @@ nav ul a{text-decoration:none;color:var(--soft);font-weight:500;white-space:nowr
 <div class="wrap layout" id="top">
 <main>
 <section class="hero">
-  <h1>Ask AI. Get the best electronics deal. Instantly.</h1>
-  <p>Phones, laptops, TVs, earbuds, appliances. Your AI shopper checks every store, card offer and EMI plan, then tells you exactly where to buy. Type it or just say it.</p>
+  <h1>Track electronics prices. Buy at the right time.</h1>
+  <p>Paste an Amazon or Flipkart link, or type a gadget. See its price history, compare every store, and get an alert when it drops. Electronics only.</p>
   <form class="ask" id="heroForm">
-    <input id="heroQ" placeholder="Search a gadget" aria-label="Ask the AI shopper" autocomplete="off">
+    <input id="heroQ" placeholder="Paste a link or type a gadget" aria-label="Product link or gadget name" autocomplete="off">
     <button type="button" class="mic" id="heroMic" aria-label="Speak your question" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <button class="btn hot">Find deal</button>
+    <button class="btn hot">Check price</button>
   </form>
   <div class="chips" id="chips"></div>
   <div class="stores">Compares stores like <b>Amazon</b><b>Flipkart</b><b>Croma</b><b>Reliance Digital</b><b>Vijay Sales</b><b>Tata CLiQ</b></div>
@@ -99,11 +99,11 @@ section.band{padding:72px 0 0}
 @media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="how">
-  <h2>Three seconds from question to best price</h2>
+  <h2>How DealMind works</h2>
   <div class="steps">
-    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg></div><h3>Ask</h3><p>Type or speak what you want, with your budget if you have one.</p></div>
-    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>AI compares</h3><p>It searches store prices, offers and bank discounts for you.</p></div>
-    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><h3>Grab the deal</h3><p>See the cheapest store first, with links to check it yourself.</p></div>
+    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg></div><h3>Paste or search</h3><p>Paste a product link from Amazon or Flipkart, or type the gadget you want.</p></div>
+    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>See the history</h3><p>Price history chart, lowest, average and highest price, and every store compared.</p></div>
+    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><h3>Buy at the right time</h3><p>Know if it is a good time to buy, or track it and we flag it when the price drops.</p></div>
   </div>
 </section>
 
@@ -120,6 +120,17 @@ section.band{padding:72px 0 0}
 .prod .btn:hover{background:var(--ink);color:var(--bg)}
 .head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
 </style>
+<style>
+.drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:24px}
+.drop{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:6px}
+.drop:hover{border-color:var(--hot)}
+.drop b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:22px}
+.drop .tag{align-self:flex-start}
+</style>
+<section class="band" id="drops" hidden>
+  <div class="head"><h2>Biggest price drops right now</h2><a class="note" href="/deals">See all deals →</a></div>
+  <div class="drops" id="dropGrid"></div>
+</section>
 <section class="band" id="picks">
   <div class="head"><h2>Today's AI-picked deals</h2><span class="note" id="dealsNote"></span></div>
   <div class="grid" id="grid"></div>
@@ -141,15 +152,11 @@ section.band{padding:72px 0 0}
   <h2>Never miss a price drop</h2>
   <div class="alerts">
     <div>
-      <p>Add anything you want to buy and your target price. Check any time and the AI tells you if it's dropped to your price yet.</p>
-      <form class="af" id="watchForm">
-        <input id="watchName" placeholder="Product, e.g. Sony WH-1000XM5" aria-label="Product to watch" required>
-        <input id="watchPrice" type="number" inputmode="numeric" placeholder="Target ₹" aria-label="Target price in rupees" required>
-        <button class="btn">Watch</button>
-      </form>
-      <p class="note">Saved in this browser only.</p>
+      <p>Open any product, tap <b>Track price</b> and set the price you want to pay. We re-check tracked products every day and flag them in your account the moment they drop below your price.</p>
+      <div class="af"><a class="btn" id="alertCta" href="/signup?next=/account">Create a free account</a><a class="btn" style="background:var(--card);color:var(--ink)" href="#top" id="startTrack">Find a product</a></div>
+      <p class="note">Email alerts are coming soon.</p>
     </div>
-    <ul class="wl" id="wl"></ul>
+    <ul class="wl" id="wl"><li><span class="note">Log in to see your tracked products here.</span></li></ul>
   </div>
 </section>
 
@@ -256,7 +263,8 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
 
-const examples=['Cheapest iPhone 16 128GB','Samsung Galaxy S25 EMI options','55-inch TV under ₹40,000','Best laptop for students under ₹50,000','1.5 ton inverter AC deal'];
+const examples=['iPhone 16 128GB','Samsung Galaxy S25','Sony WH-1000XM5','MacBook Air M4','LG 1.5 ton inverter AC'];
+const goProduct=q=>{q=String(q||'').trim();if(q)location.href='/product?q='+encodeURIComponent(q);};
 $('chips').innerHTML=examples.map(e=>`<button type="button" class="chip">${esc(e)}</button>`).join('');
 
 const icon={
@@ -290,8 +298,8 @@ const deals=[
 $('dealsNote').textContent=DEALS_CHECKED+'. Tap a deal to have the AI check live prices.';
 const cats=[['Smartphones','phone'],['Laptops','laptop'],['TVs','tv'],['Earbuds & headphones','buds'],['Smartwatches','watch'],['Tablets','tab'],['Cameras','cam'],['Gaming consoles','game'],['Speakers','spk'],['Monitors','mon'],['Air conditioners','ac'],['Refrigerators','fridge'],['Washing machines','wash']];
 $('catGrid').innerHTML=cats.map(([c,i])=>`<button type="button" class="cat" data-cat="${esc(c)}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${icon[i]}</svg><b>${esc(c)}</b></button>`).join('');
-$('catGrid').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)ask(`What is the best value ${b.dataset.cat.toLowerCase()} to buy right now in India, and where is it cheapest? Include EMI and card offers.`,false);};
-$('grid').innerHTML=deals.map((d,k)=>{const b=d.s[0];return `<div class="prod"><div class="pic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">${icon[d.i]}</svg></div><span class="tag">${Math.round((1-b[1]/d.was)*100)}% off</span><h3>${esc(d.n)}</h3><div><span class="price">${inr(b[1])}</span><span class="was">${inr(d.was)}</span></div><span class="note">Lowest at ${esc(b[0])}</span>${(()=>{const u=d.s.find(x=>x[2]);return u?`<a class="buy" href="${esc(u[2])}">Buy on ${esc(u[0])} · ${inr(u[1])} ↗</a>`:''})()}<button class="btn" data-k="${k}">Ask AI about this</button></div>`}).join('');
+$('catGrid').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)location.href='/deals?category='+encodeURIComponent(b.dataset.cat);};
+$('grid').innerHTML=deals.map((d,k)=>{const b=d.s[0];return `<div class="prod"><div class="pic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">${icon[d.i]}</svg></div><span class="tag">${Math.round((1-b[1]/d.was)*100)}% off</span><h3>${esc(d.n)}</h3><div><span class="price">${inr(b[1])}</span><span class="was">${inr(d.was)}</span></div><span class="note">Lowest at ${esc(b[0])}</span>${(()=>{const u=d.s.find(x=>x[2]);return u?`<a class="buy" href="${esc(u[2])}">Buy on ${esc(u[0])} · ${inr(u[1])} ↗</a>`:''})()}<a class="btn" href="/product?q=${encodeURIComponent(d.n)}" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Price history</a></div>`}).join('');
 
 /* ---------- chat ---------- */
 let msgs=[],watch=[],sample=null,tts=null,dict=null,busy=false,ctrl=null,lastVoice=false;
@@ -475,10 +483,10 @@ function openChat(){$('chat').classList.add('open');}
 $('fab').onclick=()=>{openChat();$('chatQ').focus();};
 fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;$('navLogin').textContent='Hi, '+d.user.name.split(' ')[0];$('navLogin').href='/account';$('navLogin').classList.add('in');$('navSign').textContent='My account';$('navSign').href='/account';$('navSign').classList.add('in');}).catch(()=>{});
 $('closeChat').onclick=()=>$('chat').classList.remove('open');
-$('heroForm').onsubmit=e=>{e.preventDefault();const q=$('heroQ').value;$('heroQ').value='';ask(q,false);};
+$('heroForm').onsubmit=e=>{e.preventDefault();goProduct($('heroQ').value);};
 $('chatForm').onsubmit=e=>{e.preventDefault();const q=$('chatQ').value;$('chatQ').value='';ask(q,false);};
-$('chips').onclick=e=>{if(e.target.matches('.chip'))ask(e.target.textContent,false);};
-$('grid').onclick=e=>{const b=e.target.closest('[data-k]');if(b)ask('Where is the cheapest price right now for '+deals[b.dataset.k].n+'?',false);};
+$('chips').onclick=e=>{if(e.target.matches('.chip'))goProduct(e.target.textContent);};
+
 $('log').onclick=e=>{
   const tb=e.target.closest('[data-ten]');
   if(tb){const k=[...$('log').children].indexOf(tb.closest('.m'));const m=msgs[k];if(m&&m.deal){m.deal.ten=+tb.dataset.ten;const st=$('log').scrollTop;render();$('log').scrollTop=st;save();}return;}
@@ -496,18 +504,24 @@ function setMic(on){$('heroMic').classList.toggle('on',on&&target===$('heroQ'));
 $('heroMic').onclick=()=>micClick($('heroQ'));
 $('chatMic').onclick=()=>micClick($('chatQ'));
 
-/* ---------- watchlist ---------- */
+/* ---------- tracked products (members) + live price drops ---------- */
 function drawWatch(){
-  $('wl').innerHTML=watch.length?watch.map((w,k)=>`<li><span>${esc(w.n)}<br><small>Target ${inr(w.p)}</small></span><button type="button" data-c="${k}">Check now</button><button type="button" data-x="${k}" aria-label="Remove">Remove</button></li>`).join(''):'<li><span class="note">Nothing watched yet. Add a product to start.</span></li>';
+  fetch('/api/watchlist').then(r=>r.ok?r.json():null).then(d=>{
+    if(!d)return;
+    $('alertCta').textContent='My account';$('alertCta').href='/account';
+    $('wl').innerHTML=d.items.length?d.items.slice(0,6).map(w=>`<li><span><a href="/product?id=${+w.id}">${esc(w.name)}</a><br><small>${w.hit?'<b style="color:var(--hot)">Price dropped! </b>':''}Now ${inr(w.current)} · alert below ${inr(w.target_price)}</small></span></li>`).join(''):'<li><span class="note">You are not tracking anything yet. Open a product and tap Track price.</span></li>';
+  }).catch(()=>{});
 }
-$('watchForm').onsubmit=e=>{e.preventDefault();watch.unshift({n:$('watchName').value.trim(),p:+$('watchPrice').value});$('watchName').value=$('watchPrice').value='';save();drawWatch();};
-$('wl').onclick=e=>{const c=e.target.dataset.c,x=e.target.dataset.x;
-  if(c!=null)ask(`Is ${watch[c].n} available for ${inr(watch[c].p)} or less right now? Where is it cheapest?`,false);
-  if(x!=null){watch.splice(x,1);save();drawWatch();}};
+$('startTrack').onclick=e=>{e.preventDefault();$('heroQ').focus();scrollTo({top:0,behavior:'smooth'});};
+fetch('/api/deals?limit=8').then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!d.deals||!d.deals.length)return;
+  $('dropGrid').innerHTML=d.deals.map(x=>`<a class="drop" href="/product?id=${+x.id}"><span class="tag">${+x.drop}% ${x.basis==='usual'?'below usual':'off MRP'}</span><span>${esc(x.name)}</span><b>${inr(x.current)}</b><span class="note">${x.at_lowest?'Lowest price ever tracked · ':''}at ${esc(x.store)}</span></a>`).join('');
+  $('drops').hidden=false;
+}).catch(()=>{});
 
 $('joinForm').onsubmit=e=>{e.preventDefault();location.href='/signup';};
 
-function save(){try{localStorage.setItem('dm_watch',JSON.stringify(watch))}catch(e){}}
+function save(){}
 
 /* ---------- state across reloads ---------- */
 function start(d){
@@ -538,7 +552,7 @@ function wireDict(d){dict=d;$('heroMic').hidden=$('chatMic').hidden=false;
   d.onState(({state})=>{
     if(state==='listening'){setMic(true);return;}
     const t=target;setMic(false);target=null;
-    if(t&&heard){t.value='';ask(heard,true);}heard='';
+    if(t&&heard){if(t===$('heroQ')){goProduct(heard);}else{t.value='';ask(heard,true);}}heard='';
   });}
 function wireTTS(t){tts=t;$('voiceTog').hidden=false;render();
   t.onState?.(({state})=>{$('status').textContent=state==='speaking'?'Speaking…':'Ask me where to buy anything cheapest';});}

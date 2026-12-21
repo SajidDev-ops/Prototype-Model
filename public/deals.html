@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronics price drops today · DealMind</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero{background:var(--deep);color:#e6f4f9;padding:36px 0 30px}
+.hero h1{font-size:clamp(30px,4.5vw,46px);color:#fff}
+.hero p{color:#9bc7d6;margin:10px 0 20px;max-width:60ch}
+.hero .find{background:rgba(255,255,255,.08);border-color:rgba(95,227,255,.4)}
+.hero .find input{color:#fff}.hero .find input::placeholder{color:#7fa7b5}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:18px 0 6px;scrollbar-width:thin}
+.cats button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:42px;font-size:14px;font-weight:600}
+.cats button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:18px 0 60px}
+.deal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;text-decoration:none}
+.deal:hover{border-color:var(--hot)}
+.deal .tag{align-self:flex-start;background:var(--hot);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.deal .cat{font-size:12px;color:var(--soft);font-weight:600}
+.deal h3{font-family:Inter,sans-serif;font-size:16px;font-weight:600;line-height:1.35}
+.deal b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px}
+.deal s{color:var(--soft);font-size:14px;margin-left:6px}
+.low{color:var(--good);font-size:13px;font-weight:600}
+.empty{padding:40px 0 70px;text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="/"><span class="dot"></span>DealMind</a>
+  <div class="links"><a href="/deals">Deals</a><a href="/" class="hide-sm">Ask AI</a><a href="/login?next=/deals" id="navAcc">Log in</a></div>
+</div></nav>
+<header class="hero"><div class="wrap">
+  <h1>Electronics price drops today</h1>
+  <p>Products tracked by DealMind that are cheaper than their usual price right now, biggest drops first. Prices are re-checked every day.</p>
+  <form class="find" id="find"><input id="q" placeholder="Paste an Amazon or Flipkart link, or type a gadget" aria-label="Product link or name" autocomplete="off"><button class="btn hot">Check price</button></form>
+</div></header>
+<main class="wrap">
+  <div class="cats" id="cats" role="tablist" aria-label="Categories"></div>
+  <div id="list"><div class="empty">Loading deals…</div></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>n==null?'—':'₹'+Number(n).toLocaleString('en-IN');
+let cat=new URLSearchParams(location.search).get('category')||'',cats=[];
+fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(d){$('navAcc').textContent='My account';$('navAcc').href='/account';}}).catch(()=>{});
+
+function drawCats(){
+  $('cats').innerHTML=['',...cats].map(c=>`<button type="button" role="tab" aria-selected="${c===cat}" class="${c===cat?'on':''}" data-c="${esc(c)}">${esc(c||'All electronics')}</button>`).join('');
+}
+async function load(){
+  $('list').innerHTML='<div class="empty">Loading deals…</div>';
+  try{
+    const r=await fetch('/api/deals?limit=48'+(cat?'&category='+encodeURIComponent(cat):''));
+    const d=await r.json();cats=d.categories||cats;drawCats();
+    $('list').innerHTML=d.deals.length?`<div class="grid">${d.deals.map(x=>`
+      <a class="deal" href="/product?id=${+x.id}">
+        <span class="tag">${+x.drop}% ${x.basis==='usual'?'below usual':'off MRP'}</span>
+        <span class="cat">${esc(x.category||'')}</span>
+        <h3>${esc(x.name)}</h3>
+        <div><b>${inr(x.current)}</b>${x.basis==='usual'?`<s>${inr(x.average)}</s>`:x.mrp?`<s>${inr(x.mrp)}</s>`:''}</div>
+        <span class="note">Best at ${esc(x.store)}</span>
+        ${x.at_lowest?'<span class="low">Lowest price we have tracked</span>':''}
+      </a>`).join('')}</div>`
+      :`<div class="empty"><b>No price drops in ${esc(cat||'electronics')} right now.</b><br>Search a product above to start tracking it. We check tracked products every day.</div>`;
+  }catch(e){$('list').innerHTML='<div class="empty">Could not load deals. Please refresh.</div>';}
+}
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;history.replaceState(null,'',cat?'/deals?category='+encodeURIComponent(cat):'/deals');load();};
+$('find').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(q)location.href='/product?q='+encodeURIComponent(q);};
+load();
+}
+</script>
+</body>
+</html>
