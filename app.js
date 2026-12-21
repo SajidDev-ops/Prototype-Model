@@ -234,7 +234,7 @@ function urlsIn(x, out = []) {
 }
 async function callGroq(system, userText) {
   const base = env.GROQ_BASE_URL || 'https://api.groq.com';
-  const models = groqModelOk ? [groqModelOk] : [...new Set(GROQ_MODELS)];
+  const models = [...new Set([groqModelOk, ...GROQ_MODELS].filter(Boolean))];
   let lastErr = null;
   for (const model of models) {
     const r = await fetch(`${base}/openai/v1/chat/completions`, {

@@ -113,6 +113,12 @@ module.exports = function tracker(ctx) {
       recorded_at DATE NOT NULL,
       UNIQUE KEY one_per_day (product_id, store, source, recorded_at),
       CONSTRAINT fk_point_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE)`);
+    await db.query(`CREATE TABLE IF NOT EXISTS catalog_seed (
+      name VARCHAR(200) NOT NULL PRIMARY KEY,
+      category VARCHAR(40) NOT NULL,
+      product_id INT UNSIGNED NULL,
+      status ENUM('ok','missing','error') NOT NULL,
+      tried_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)`);
     await db.query(`CREATE TABLE IF NOT EXISTS watches (
       id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
       user_id INT UNSIGNED NOT NULL,
@@ -342,15 +348,16 @@ module.exports = function tracker(ctx) {
     } catch (e) { next(e); }
   });
 
-  // ---------- Daily re-check of tracked products (builds the price history) ----------
-  let running = false;
+  // ---------- Background work: re-check tracked products daily, and add the popular catalog ----------
+  // Both share one AI quota with shoppers' own searches, so they pause for a while after a rate-limit error.
+  let running = false, pauseUntil = 0;
+  const limited = e => e && (e.status === 429 || /quota|rate limit/i.test(e.message || ''));
   async function refreshDue(max) {
-    if (running || !aiReady()) return;
+    if (running || !aiReady() || Date.now() < pauseUntil) return;
     running = true;
     try {
       const [rows] = await db.query(`
-        SELECT p.id, p.name, (SELECT url FROM product_offers o WHERE o.product_id = p.id AND o.url IS NOT NULL LIMIT 1) AS url,
-               (SELECT COUNT(*) FROM watches w WHERE w.product_id = p.id) AS watchers
+        SELECT p.id, p.name, (SELECT COUNT(*) FROM watches w WHERE w.product_id = p.id) AS watchers
         FROM products p
         WHERE (p.last_checked_at IS NULL OR p.last_checked_at < NOW() - INTERVAL 20 HOUR)
           AND (EXISTS (SELECT 1 FROM watches w WHERE w.product_id = p.id) OR p.last_checked_at > NOW() - INTERVAL 30 DAY)
@@ -359,14 +366,54 @@ module.exports = function tracker(ctx) {
         try { await lookupAndSave(r.name, null); }
         catch (e) {
           console.error('refresh failed for', r.id, e.message);
+          if (limited(e)) { pauseUntil = Date.now() + 30 * 60 * 1000; break; }
           await db.execute('UPDATE products SET last_checked_at = NOW() WHERE id = ?', [r.id]); // try again tomorrow
         }
       }
     } finally { running = false; }
   }
-  const perRun = +(process.env.TRACKER_REFRESH_PER_RUN || 5);
-  setTimeout(() => refreshDue(perRun).catch(() => {}), 60 * 1000).unref();
-  setInterval(() => refreshDue(perRun).catch(() => {}), 2 * 60 * 60 * 1000).unref();
 
-  return { setupTrackerTables, refreshDue, urlKeys, CATEGORIES };
+  // One product from each category in turn, so every category fills up early.
+  const CATALOG = require('./catalog');
+  const catalogOrder = (() => {
+    const lists = Object.entries(CATALOG).map(([cat, names]) => names.map(n => [n, cat])), out = [];
+    for (let i = 0; lists.some(l => i < l.length); i++) for (const l of lists) if (i < l.length) out.push(l[i]);
+    return out;
+  })();
+  async function seedCatalog(max) {
+    if (running || !aiReady() || Date.now() < pauseUntil) return;
+    running = true;
+    try {
+      const [done] = await db.query(`SELECT name FROM catalog_seed WHERE status = 'ok'
+        OR (status = 'missing' AND tried_at > NOW() - INTERVAL 3 DAY) OR (status = 'error' AND tried_at > NOW() - INTERVAL 2 HOUR)`);
+      const skip = new Set(done.map(r => r.name));
+      const todo = catalogOrder.filter(([n]) => !skip.has(n)).slice(0, max);
+      let checked = 0;
+      for (const [name, cat] of todo) {
+        checked++;
+        let status = 'ok', id = null;
+        try {
+          id = await lookupAndSave(name, null);
+          await db.execute(`UPDATE products SET category = ? WHERE id = ? AND (category IS NULL OR category = 'Other electronics')`, [cat, id]);
+        } catch (e) {
+          status = e.code === 'not_found' || e.code === 'not_electronics' ? 'missing' : 'error';
+          console.error('catalog add failed:', name, '-', e.message);
+          if (limited(e)) pauseUntil = Date.now() + 30 * 60 * 1000;
+        }
+        await db.execute(`INSERT INTO catalog_seed (name, category, product_id, status, tried_at) VALUES (?, ?, ?, ?, NOW())
+          ON DUPLICATE KEY UPDATE product_id = VALUES(product_id), status = VALUES(status), tried_at = NOW()`, [name, cat, id, status]);
+        if (Date.now() < pauseUntil) break;
+      }
+      if (checked) console.log('catalog:', checked, 'checked,', catalogOrder.length - skip.size - checked, 'left');
+    } finally { running = false; }
+  }
+
+  const perRun = +(process.env.TRACKER_REFRESH_PER_RUN || 2);
+  const seedPerRun = +(process.env.CATALOG_PER_RUN || 2);
+  const every = m => m * 60 * 1000;
+  setTimeout(() => seedCatalog(seedPerRun).catch(() => {}), 45 * 1000).unref();
+  setInterval(() => seedCatalog(seedPerRun).catch(() => {}), every(+(process.env.CATALOG_EVERY_MIN || 6))).unref();
+  setInterval(() => refreshDue(perRun).catch(() => {}), every(+(process.env.TRACKER_EVERY_MIN || 20))).unref();
+
+  return { setupTrackerTables, refreshDue, seedCatalog, urlKeys, CATEGORIES };
 };

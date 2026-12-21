@@ -104,3 +104,7 @@ Add the key to the server's environment variables (Hostinger: Websites → tryde
 ## Old note on the AI chatbot
 
 On your own server, the chatbot runs in demo mode (sample prices) because live AI answers come from Claude's artifact viewer. To make it live for every visitor, add an AI API key and a `/api/ask` route on this server.
+
+## Product catalog
+
+`catalog.js` lists about 186 popular electronics in all 13 categories (Apple, Samsung, Vivo, Redmi, OnePlus, Pixel and more phones; laptops; TVs; and so on). The server adds them on its own in the background: 2 products every 6 minutes (`CATALOG_PER_RUN`, `CATALOG_EVERY_MIN`), one category at a time in turn, and re-checks every tracked product about once a day (`TRACKER_REFRESH_PER_RUN`, `TRACKER_EVERY_MIN`). When the AI says it is rate-limited, background work pauses for 30 minutes so shoppers' own searches keep working.
