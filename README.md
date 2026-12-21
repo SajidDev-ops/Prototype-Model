@@ -84,7 +84,9 @@ The tables are created automatically the first time the site starts. No SQL need
 
 ## AI chatbot (live answers)
 
-Add `ANTHROPIC_API_KEY` to the server's environment variables (Hostinger: Websites → trydealmind.store → Node.js → Environment variables). The chatbot then searches the web live for prices, EMI and card offers. Visitors get 5 free questions a day, logged-in members 50 (change with `AI_DAILY_LIMIT_GUEST` / `AI_DAILY_LIMIT_MEMBER`). Each question costs a little on your Anthropic account (tokens plus up to 6 web searches at $10 per 1,000 searches), so set a monthly spend limit in the Anthropic console.
+Use either Google Gemini (`GEMINI_API_KEY`, from Google AI Studio; model set by `GEMINI_MODEL`, default gemini-2.5-flash, with Google Search) or Claude (`ANTHROPIC_API_KEY`). If both are set, Claude is used.
+
+Add the key to the server's environment variables (Hostinger: Websites → trydealmind.store → Node.js → Environment variables). The chatbot then searches the web live for prices, EMI and card offers. Visitors get 5 free questions a day, logged-in members 50 (change with `AI_DAILY_LIMIT_GUEST` / `AI_DAILY_LIMIT_MEMBER`). Each question costs a little on your Anthropic account (tokens plus up to 6 web searches at $10 per 1,000 searches), so set a monthly spend limit in the Anthropic console.
 
 ## Old note on the AI chatbot
 

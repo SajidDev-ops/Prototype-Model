@@ -155,6 +155,10 @@ api.post('/logout', async (req, res) => {
 // Needs ANTHROPIC_API_KEY in the server's environment variables. Without it the chatbot shows demo answers.
 const { DEAL_SYSTEM, linksPrompt } = require('./prompts');
 const AI_MODEL = env.AI_MODEL || 'claude-sonnet-5-5';
+const GEMINI_MODEL = env.GEMINI_MODEL || 'gemini-2.5-flash';
+// Which AI to use: Claude (ANTHROPIC_API_KEY) or Google Gemini (GEMINI_API_KEY / GOOGLE_API_KEY).
+const geminiKey = () => env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
+const aiReady = () => !!(env.ANTHROPIC_API_KEY || geminiKey());
 const optionalUser = (req, res, next) => {
   try { req.uid = jwt.verify(req.cookies[COOKIE] || '', JWT_SECRET).uid; } catch { req.uid = null; }
   next();
@@ -168,6 +172,40 @@ const askLimiter = rateLimit({
     error: req.uid ? "You've used today's AI questions. Please come back tomorrow."
                    : "You've used today's free AI questions. Sign up free to get 50 a day." })
 });
+
+// Google Gemini with Google Search grounding. Search links come back as Google redirect links,
+// so we follow each one to learn the real store page (used to check the AI's store links).
+async function resolveRedirect(u) {
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch(u, { method: 'HEAD', redirect: 'manual', signal: ctl.signal });
+    clearTimeout(t);
+    return r.headers.get('location') || u;
+  } catch { return u; }
+}
+async function callGemini(system, userText) {
+  const base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
+  const r = await fetch(`${base}/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiKey() },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: userText }] }],
+      tools: [{ google_search: {} }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 4096 }
+    })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((data.error && data.error.message) || 'AI request failed'); e.status = r.status; throw e; }
+  const cand = (data.candidates || [])[0] || {};
+  const text = ((cand.content && cand.content.parts) || []).map(p => p.text || '').join('');
+  const chunks = ((cand.groundingMetadata && cand.groundingMetadata.groundingChunks) || []).map(c => c.web && c.web.uri).filter(Boolean).slice(0, 15);
+  const sources = await Promise.all(chunks.map(u => /vertexaisearch|grounding-api-redirect/.test(u) ? resolveRedirect(u) : u));
+  return { text, sources: [...new Set(sources)] };
+}
+async function callAI(system, userText, maxSearches) {
+  return env.ANTHROPIC_API_KEY ? callClaude(system, userText, maxSearches) : callGemini(system, userText);
+}
 
 async function callClaude(system, userText, maxSearches) {
   const messages = [{ role: 'user', content: userText }];
@@ -204,20 +242,20 @@ function parseJSON(text) {
 const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
 
 api.post('/ask', optionalUser, askLimiter, async (req, res) => {
-  if (!env.ANTHROPIC_API_KEY) return res.status(503).json({ code: 'ai_not_configured', error: 'AI is not set up yet.' });
+  if (!aiReady()) return res.status(503).json({ code: 'ai_not_configured', error: 'AI is not set up yet.' });
   try {
     if (req.body.mode === 'links') {
       const product = clip(req.body.product, 200);
       const stores = (Array.isArray(req.body.stores) ? req.body.stores : []).slice(0, 6).map(x => clip(x, 40)).filter(Boolean);
       if (!product || !stores.length) return res.status(400).json({ error: 'Missing product or stores.' });
-      const out = await callClaude('You find exact product listing links on Indian online stores. Reply with JSON only.', linksPrompt(product, stores), 4);
+      const out = await callAI('You find exact product listing links on Indian online stores. Reply with JSON only.', linksPrompt(product, stores), 4);
       return res.json({ value: parseJSON(out.text), sources: out.sources });
     }
     const q = clip(req.body.q, 500).trim();
     if (!q) return res.status(400).json({ error: 'Ask a question.' });
     const history = (Array.isArray(req.body.history) ? req.body.history : []).slice(-8)
       .map(m => (m && m.r === 'u' ? 'Shopper: ' : 'DealMind: ') + clip(m && m.t, 600)).join('\n');
-    const out = await callClaude(DEAL_SYSTEM,
+    const out = await callAI(DEAL_SYSTEM,
       `Today is ${new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long' })}.\n\nConversation so far:\n${history}\nShopper: ${q}\n\nAnswer the shopper's last message.`, 6);
     res.json({ value: parseJSON(out.text), sources: out.sources });
   } catch (err) {
