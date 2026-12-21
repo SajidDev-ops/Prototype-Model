@@ -82,6 +82,10 @@ The tables are created automatically the first time the site starts. No SQL need
 - All database queries are parameterized (safe from SQL injection)
 - Never commit your `.env` file to GitHub
 
-## Note on the AI chatbot
+## AI chatbot (live answers)
+
+Add `ANTHROPIC_API_KEY` to the server's environment variables (Hostinger: Websites → trydealmind.store → Node.js → Environment variables). The chatbot then searches the web live for prices, EMI and card offers. Visitors get 5 free questions a day, logged-in members 50 (change with `AI_DAILY_LIMIT_GUEST` / `AI_DAILY_LIMIT_MEMBER`). Each question costs a little on your Anthropic account (tokens plus up to 6 web searches at $10 per 1,000 searches), so set a monthly spend limit in the Anthropic console.
+
+## Old note on the AI chatbot
 
 On your own server, the chatbot runs in demo mode (sample prices) because live AI answers come from Claude's artifact viewer. To make it live for every visitor, add an AI API key and a `/api/ask` route on this server.

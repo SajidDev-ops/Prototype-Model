@@ -150,6 +150,76 @@ api.post('/logout', async (req, res) => {
   res.json({ ok: true });
 });
 
+
+// ---------- AI shopping assistant (Claude + live web search) ----------
+// Needs ANTHROPIC_API_KEY in the server's environment variables. Without it the chatbot shows demo answers.
+const { DEAL_SYSTEM, linksPrompt } = require('./prompts');
+const AI_MODEL = env.AI_MODEL || 'claude-sonnet-5-5';
+const optionalUser = (req, res, next) => {
+  try { req.uid = jwt.verify(req.cookies[COOKIE] || '', JWT_SECRET).uid; } catch { req.uid = null; }
+  next();
+};
+// Free questions per day: 5 for visitors, 50 for logged-in members (protects your AI bill from abuse).
+const askLimiter = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000, standardHeaders: true, legacyHeaders: false, validate: false,
+  limit: req => (req.uid ? +(env.AI_DAILY_LIMIT_MEMBER || 50) : +(env.AI_DAILY_LIMIT_GUEST || 5)),
+  keyGenerator: req => (req.uid ? 'u:' + req.uid : 'ip:' + clientIp(req)),
+  handler: (req, res) => res.status(429).json({ code: 'limit', loggedIn: !!req.uid,
+    error: req.uid ? "You've used today's AI questions. Please come back tomorrow."
+                   : "You've used today's free AI questions. Sign up free to get 50 a day." })
+});
+
+async function callClaude(system, userText, maxSearches) {
+  const messages = [{ role: 'user', content: userText }];
+  for (let turn = 0; turn < 4; turn++) {
+    const r = await fetch((env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com') + '/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: AI_MODEL, max_tokens: 4096, system, messages,
+        tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: maxSearches,
+          user_location: { type: 'approximate', country: 'IN', timezone: 'Asia/Kolkata' } }]
+      })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error((data.error && data.error.message) || 'AI request failed'); e.status = r.status; throw e; }
+    if (data.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: data.content }); continue; }
+    return (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  }
+  throw new Error('AI took too long');
+}
+function parseJSON(text) {
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  if (a < 0 || b <= a) throw new Error('AI did not return JSON');
+  return JSON.parse(text.slice(a, b + 1));
+}
+const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
+
+api.post('/ask', optionalUser, askLimiter, async (req, res) => {
+  if (!env.ANTHROPIC_API_KEY) return res.status(503).json({ code: 'ai_not_configured', error: 'AI is not set up yet.' });
+  try {
+    if (req.body.mode === 'links') {
+      const product = clip(req.body.product, 200);
+      const stores = (Array.isArray(req.body.stores) ? req.body.stores : []).slice(0, 6).map(x => clip(x, 40)).filter(Boolean);
+      if (!product || !stores.length) return res.status(400).json({ error: 'Missing product or stores.' });
+      const text = await callClaude('You find exact product listing links on Indian online stores. Reply with JSON only.', linksPrompt(product, stores), 4);
+      return res.json({ value: parseJSON(text) });
+    }
+    const q = clip(req.body.q, 500).trim();
+    if (!q) return res.status(400).json({ error: 'Ask a question.' });
+    const history = (Array.isArray(req.body.history) ? req.body.history : []).slice(-8)
+      .map(m => (m && m.r === 'u' ? 'Shopper: ' : 'DealMind: ') + clip(m && m.t, 600)).join('\n');
+    const text = await callClaude(DEAL_SYSTEM,
+      `Today is ${new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long' })}.\n\nConversation so far:\n${history}\nShopper: ${q}\n\nAnswer the shopper's last message.`, 6);
+    res.json({ value: parseJSON(text) });
+  } catch (err) {
+    console.error('ask failed:', err.status || '', err.message);
+    const busy = err.status === 429 || err.status === 529;
+    res.status(busy ? 503 : 502).json({ code: busy ? 'busy' : 'ai_error',
+      error: busy ? 'The AI is busy right now. Please try again in a minute.' : 'The AI could not answer that. Please try again.' });
+  }
+});
+
 let readyPromise = null;
 const ready = () => (readyPromise ||= setupTables().catch(e => { readyPromise = null; throw e; }));
 const whenReady = (req, res, next) => ready().then(() => next()).catch(err => {

@@ -394,11 +394,16 @@ async function ask(q,voice){
   msgs.push({r:'u',t:q});const a={r:'a',t:'Searching live prices across stores… this takes a few seconds.',wait:1};msgs.push(a);render();
   busy=true;$('orb').classList.add('busy');$('status').textContent='Checking Amazon, Flipkart, Croma…';
   try{
-    if(!sample)throw {code:'none'};
-    const hist=msgs.slice(0,-1).slice(-8).map(m=>(m.r==='u'?'Shopper: ':'DealMind: ')+m.t+(m.deal&&m.deal.product?' ['+m.deal.product+']':'')).join('\n');
-    const lim=await sample.limits().catch(()=>({}));
-    ctrl=new AbortController();
-    const v=await sample.json(`${SYS}\n\nConversation so far:\n${hist}\n\nAnswer the shopper's last message.`,{webSearch:!!lim.webSearch,cache:false,signal:ctrl.signal});
+    let v,lim={webSearch:true};
+    if(sample){
+      const hist=msgs.slice(0,-1).slice(-8).map(m=>(m.r==='u'?'Shopper: ':'DealMind: ')+m.t+(m.deal&&m.deal.product?' ['+m.deal.product+']':'')).join('\n');
+      lim=await sample.limits().catch(()=>({}));
+      ctrl=new AbortController();
+      v=await sample.json(`${SYS}\n\nConversation so far:\n${hist}\n\nAnswer the shopper's last message.`,{webSearch:!!lim.webSearch,cache:false,signal:ctrl.signal});
+    }else if(serverAI){
+      const history=msgs.slice(0,-2).slice(-8).map(m=>({r:m.r,t:m.t+(m.deal&&m.deal.product?' ['+m.deal.product+']':'')}));
+      v=await askServer({mode:'deal',q,history});
+    }else throw {code:'none'};
     if(!v||typeof v!=='object')throw {code:'bad'};
     a.t=String(v.reply||v.question||'Here is what I found.');
     [v.cheapest,v.best,...(Array.isArray(v.others)?v.others:[])].forEach(o=>{if(o&&o.url&&/amazon/i.test(o.store||'')){const m=/\/dp\/([A-Z0-9]{10})/i.exec(o.url);if(m)o.asin=m[1].toUpperCase();}});
@@ -406,11 +411,13 @@ async function ask(q,voice){
     if(!lim.webSearch)a.t+='\n(Live web search is not available in this view, so these prices come from memory and may be out of date.)';
   }catch(e){
     if(e&&e.code==='rate_limited')a.t='Too many questions at once. Please wait a moment and try again.';
+    else if(e&&e.code==='limit')a.t=e.message;
+    else if(e&&(e.code==='busy'||e.code==='ai_error'))a.t=e.message;
     else Object.assign(a,demoAnswer(q));
   }
   delete a.wait;busy=false;$('orb').classList.remove('busy');$('status').textContent='Ask me where to buy anything cheapest';
   render();save();
-  if(a.deal&&sample&&!a.deal.demo)fixLinks(a.deal);
+  if(a.deal&&(sample||serverAI)&&!a.deal.demo)fixLinks(a.deal);
   if(tts&&(voice||$('autoVoice').checked))speak(speech(a));
 }
 // Second pass: find the exact listing page for any store whose link is missing or is a search page
@@ -420,11 +427,14 @@ async function fixLinks(d){
   const stores=[...new Set(rows.map(o=>o.store))];
   d.finding=1;render();
   try{
-    const lim=await sample.limits().catch(()=>({}));
-    const v=await sample.json(`Search the web and find the exact product listing page for "${d.product}" on each of these Indian stores: ${stores.join(', ')}.
+    let v;
+    if(sample){
+      const lim=await sample.limits().catch(()=>({}));
+      v=await sample.json(`Search the web and find the exact product listing page for "${d.product}" on each of these Indian stores: ${stores.join(', ')}.
 The link must be the single product page for that exact model on the store's own website, where the shopper can see the price and click Buy. Not a search results page, not a category page, not a review or news article.
 Amazon links look like https://www.amazon.in/<name>/dp/<ASIN>. Flipkart links look like https://www.flipkart.com/<name>/p/itm<id>?pid=<id>.
 Return ONLY JSON: {"links":[{"store":"","url":"","asin":""}]}. asin = 10-character Amazon product ID for Amazon, else "". If you cannot find a real link for a store, use "" for url. Never make up a link.`,{webSearch:!!lim.webSearch,cache:false});
+    }else v=await askServer({mode:'links',product:d.product,stores});
     (v&&Array.isArray(v.links)?v.links:[]).forEach(f=>{
       rows.filter(o=>String(o.store).toLowerCase()===String(f.store||'').toLowerCase()).forEach(o=>{
         if(/^[A-Z0-9]{10}$/.test(f.asin||''))o.asin=f.asin;
@@ -436,6 +446,14 @@ Return ONLY JSON: {"links":[{"store":"","url":"","asin":""}]}. asin = 10-charact
   delete d.finding;render();save();
 }
 function speak(t){tts.speak(t.slice(0,1900)).catch(()=>{});}
+// On your own website (not inside Claude), the AI runs on your server: POST /api/ask
+let serverAI=!window.claude?.use;
+async function askServer(body){
+  const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){if(d.code==='ai_not_configured')serverAI=false;throw {code:d.code||'server',message:d.error};}
+  return d.value;
+}
 
 function openChat(){$('chat').classList.add('open');}
 $('fab').onclick=()=>{openChat();$('chatQ').focus();};
@@ -487,19 +505,36 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 
 /* ---------- capabilities ---------- */
 const use=window.claude?.use;
+// Browser voice (Chrome, Edge, Safari) when the page runs on your own website
+function webDict(SR){let rec=null,P,F,S;return{onPartial(f){P=f},onFinal(f){F=f},onState(f){S=f},
+  start(){return new Promise((ok,no)=>{try{rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;
+    rec.onstart=()=>{S&&S({state:'listening'});ok()};
+    rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(part&&P)P({text:part});if(fin&&F)F({text:fin})};
+    rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){$('heroMic').hidden=$('chatMic').hidden=true;}};
+    rec.onend=()=>S&&S({state:'idle',reason:'stopped'});rec.start();}catch(e){no(e)}})},
+  stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+function webTTS(){let cb;return{onState(f){cb=f},stop(){speechSynthesis.cancel()},
+  speak(t){return new Promise((ok,no)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';
+    u.onstart=()=>cb&&cb({state:'speaking'});u.onend=()=>{cb&&cb({state:'idle'});ok()};u.onerror=e=>{cb&&cb({state:'idle'});no(e)};speechSynthesis.speak(u);}catch(e){no(e)}})}}}
+function wireDict(d){dict=d;$('heroMic').hidden=$('chatMic').hidden=false;
+  d.onPartial(({text})=>{if(target)target.value=(heard+' '+text).trim();});
+  d.onFinal(({text})=>{heard=(heard+' '+text).trim();if(target)target.value=heard;});
+  d.onState(({state})=>{
+    if(state==='listening'){setMic(true);return;}
+    const t=target;setMic(false);target=null;
+    if(t&&heard){t.value='';ask(heard,true);}heard='';
+  });}
+function wireTTS(t){tts=t;$('voiceTog').hidden=false;render();
+  t.onState?.(({state})=>{$('status').textContent=state==='speaking'?'Speaking…':'Ask me where to buy anything cheapest';});}
+if(!use){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR)wireDict(webDict(SR));
+  if('speechSynthesis' in window)wireTTS(webTTS());
+}
 if(use){
   use('sample').then(s=>{sample=s;}).catch(()=>{});
-  use('tts').then(t=>{if(!t)return;tts=t;$('voiceTog').hidden=false;render();
-    t.onState?.(({state})=>{$('status').textContent=state==='speaking'?'Speaking…':'Ask me where to buy anything cheapest';});}).catch(()=>{});
-  use('dictation').then(d=>{if(!d)return;dict=d;$('heroMic').hidden=$('chatMic').hidden=false;
-    d.onPartial(({text})=>{if(target)target.value=(heard+' '+text).trim();});
-    d.onFinal(({text})=>{heard=(heard+' '+text).trim();if(target)target.value=heard;});
-    d.onState(({state})=>{
-      if(state==='listening'){setMic(true);return;}
-      const t=target;setMic(false);target=null;
-      if(t&&heard){t.value='';ask(heard,true);}heard='';
-    });
-  }).catch(()=>{});
+  use('tts').then(t=>{if(t)wireTTS(t);}).catch(()=>{});
+  use('dictation').then(d=>{if(d)wireDict(d);}).catch(()=>{});
 }
 }
 </script>
