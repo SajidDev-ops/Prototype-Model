@@ -6,7 +6,9 @@ Owner: Mohammed Sajid
 
 | File | What it does |
 |---|---|
-| `server.js` | The server: shows the website and handles sign up, log in and log out |
+| `app.js` | The sign up, log in and log out code (used everywhere) |
+| `server.js` | Runs the site on your computer or on Railway |
+| `netlify/functions/api.js` + `netlify.toml` | Runs the site on Netlify |
 | `schema.sql` | Creates the MySQL database and tables |
 | `public/index.html` | The DealMind homepage, with Log in and Sign up buttons |
 | `public/signup.html` | Sign-up page (name, email, phone, password) |
@@ -39,7 +41,28 @@ To see them: `mysql -u root -p dealmind -e "SELECT * FROM users; SELECT * FROM l
    ```
 5. Open **http://localhost:3000**, then click **Sign up**.
 
-## Put it online on Railway (about 10 minutes)
+## Put it online on Netlify (free) — dealmind.netlify.app
+
+Netlify hosts the website and the login code. The MySQL database lives on **Aiven** (free plan).
+
+### A. Free MySQL database on Aiven
+1. Go to **aiven.io** → sign up (Google or GitHub is fine).
+2. **Create service** → **MySQL** → choose the **Free** plan → pick a region close to you (e.g. a Mumbai/Singapore region if offered) → **Create**.
+3. Wait until it says **Running**. On the service's **Overview**, copy the **Service URI**. It looks like
+   `mysql://avnadmin:PASSWORD@mysql-xxxx.aivencloud.com:12345/defaultdb?ssl-mode=REQUIRED`
+
+### B. Website on Netlify
+1. Go to **netlify.com** → **Sign up with GitHub**.
+2. **Add new site** → **Import an existing project** → **GitHub** → pick **Prototype-Model**.
+3. The build settings fill in by themselves from `netlify.toml`. Before deploying, open **Environment variables** and add:
+   - `DATABASE_URL` = the Aiven Service URI you copied
+   - `JWT_SECRET` = a long random string, at least 32 characters
+4. Click **Deploy**.
+5. **Site configuration** → **Change site name** → type **dealmind**. If it's free, your site is **https://dealmind.netlify.app**.
+
+The tables are created automatically on the first sign up. No SQL needed.
+
+## Or: put it online on Railway (about $5/month, website + database in one place)
 
 1. Go to **railway.app** → **Login with GitHub**.
 2. **New Project** → **Deploy from GitHub repo** → pick **Prototype-Model**.
