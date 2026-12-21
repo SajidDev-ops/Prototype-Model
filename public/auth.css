@@ -14,7 +14,8 @@ a{color:inherit}
 .side li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--glow);margin-right:10px;box-shadow:0 0 8px var(--glow)}
 main{display:grid;place-items:center;padding:32px 20px}
 
-body{background-color:var(--bg);background-image:radial-gradient(1100px 520px at 10% -10%,rgba(95,227,255,.14),transparent 60%),radial-gradient(900px 480px at 100% 0%,rgba(255,46,126,.12),transparent 60%)}
+html{background:#050811}
+body{min-height:100vh;background-attachment:fixed;background-color:var(--bg);background-image:radial-gradient(1100px 520px at 10% -10%,rgba(95,227,255,.14),transparent 60%),radial-gradient(900px 480px at 100% 0%,rgba(255,46,126,.12),transparent 60%)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(120,210,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,210,255,.05) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
 .card,.stat,.row,.deal{backdrop-filter:blur(10px)}
 .btn.hot{background:linear-gradient(90deg,var(--hot),#ff6a3d);box-shadow:0 10px 30px rgba(255,46,126,.3)}

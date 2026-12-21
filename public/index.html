@@ -584,7 +584,8 @@ if(use){
 </script>
 <style>
 /* ---------- Futuristic layer ---------- */
-body{background:var(--bg);background-image:radial-gradient(1200px 600px at 10% -10%,rgba(95,227,255,.16),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(255,46,126,.14),transparent 60%)}
+html{background:#050811}
+body{min-height:100vh;background-attachment:fixed;background:var(--bg);background-image:radial-gradient(1200px 600px at 10% -10%,rgba(95,227,255,.16),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(255,46,126,.14),transparent 60%)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(120,210,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,210,255,.06) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
 nav{background:rgba(5,8,17,.72)}
 .mega{position:relative;overflow:hidden;padding:clamp(48px,8vw,96px) 0 56px;text-align:center;border-bottom:1px solid var(--line)}

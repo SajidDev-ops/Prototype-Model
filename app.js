@@ -155,7 +155,9 @@ api.post('/logout', async (req, res) => {
 // Needs ANTHROPIC_API_KEY in the server's environment variables. Without it the chatbot shows demo answers.
 const { DEAL_SYSTEM, linksPrompt } = require('./prompts');
 const AI_MODEL = env.AI_MODEL || 'claude-sonnet-5-5';
-const GEMINI_MODEL = env.GEMINI_MODEL || 'gemini-2.5-flash';
+// Google retires older Gemini models for new keys, so try a list and remember the first one that works.
+const GEMINI_MODELS = (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : []).concat(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview']);
+let geminiModelOk = null;
 // Which AI to use: Claude (ANTHROPIC_API_KEY) or Google Gemini (GEMINI_API_KEY / GOOGLE_API_KEY).
 const geminiKey = () => env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
 const aiReady = () => !!(env.ANTHROPIC_API_KEY || geminiKey());
@@ -185,18 +187,28 @@ async function resolveRedirect(u) {
 }
 async function callGemini(system, userText) {
   const base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
-  const r = await fetch(`${base}/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiKey() },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text: userText }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 4096 }
-    })
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error((data.error && data.error.message) || 'AI request failed'); e.status = r.status; throw e; }
+  const models = geminiModelOk ? [geminiModelOk] : [...new Set(GEMINI_MODELS)];
+  let data = null, lastErr = null;
+  for (const model of models) {
+    const r = await fetch(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiKey() },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: userText }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 4096 }
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { data = d; if (geminiModelOk !== model) { geminiModelOk = model; console.log('Using Gemini model', model); } break; }
+    lastErr = new Error((d.error && d.error.message) || 'AI request failed'); lastErr.status = r.status;
+    // 404 / "not found" / "no longer available": try the next model. Anything else (bad key, quota): stop.
+    if (!(r.status === 404 || /not (found|supported)|no longer available/i.test(lastErr.message))) throw lastErr;
+    console.error('Gemini model unavailable, trying next:', model);
+    if (geminiModelOk === model) geminiModelOk = null;
+  }
+  if (!data) throw lastErr || new Error('No Gemini model available');
   const cand = (data.candidates || [])[0] || {};
   const text = ((cand.content && cand.content.parts) || []).map(p => p.text || '').join('');
   const chunks = ((cand.groundingMetadata && cand.groundingMetadata.groundingChunks) || []).map(c => c.web && c.web.uri).filter(Boolean).slice(0, 15);
