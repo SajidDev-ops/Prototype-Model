@@ -275,14 +275,14 @@ const icon={
 };
 // Deal cards. Refreshed by a daily scheduled task between the markers below.
 /*DEALS-START*/
-const DEALS_CHECKED='Sample prices for this demo';
+const DEALS_CHECKED='Prices checked on 21 Dec 2026';
 const deals=[
-  {n:'Apple iPhone 16 (128 GB)',i:'phone',s:[['Flipkart',69999],['Amazon',71499],['Croma',72900]],was:79900},
-  {n:'Apple AirPods Pro (2nd gen)',i:'buds',s:[['Amazon',20990],['Flipkart',21499],['Reliance Digital',22900]],was:24900},
-  {n:'Samsung 55" Crystal 4K TV',i:'tv',s:[['Amazon',37990],['Flipkart',38490],['Croma',39990]],was:52900},
-  {n:'Samsung Galaxy Tab S9 FE (Wi-Fi)',i:'tab',s:[['Amazon',29999],['Flipkart',30499],['Croma',31999]],was:44999},
-  {n:'Noise ColorFit Pro 6 smartwatch',i:'watch',s:[['Amazon',4499],['Flipkart',4599],['Croma',4999]],was:6999},
-  {n:'HP 15s laptop, Ryzen 5, 16 GB',i:'laptop',s:[['Flipkart',45990],['Amazon',46990],['Vijay Sales',47490]],was:58000}
+  {n:'Apple iPhone 16 (128 GB)',i:'phone',s:[['Flipkart',69900],['Croma',69900],['Amazon',76990]],was:79900},
+  {n:'Apple AirPods Pro (2nd gen, USB-C)',i:'buds',s:[['Flipkart',19990]],was:23900},
+  {n:'Samsung 55" Crystal 4K Vision AI TV (2026)',i:'tv',s:[['Amazon',48990],['Flipkart',48990]],was:54900},
+  {n:'Samsung Galaxy Tab S9 FE (Wi-Fi, 128 GB)',i:'tab',s:[['Flipkart',28799]],was:44999},
+  {n:'Noise ColorFit Pro 6 smartwatch',i:'watch',s:[['Noise store',3999],['Amazon',4499]],was:5999},
+  {n:'HP 15s laptop, Ryzen 5, 16 GB, 512 GB SSD',i:'laptop',s:[['Amazon',59990],['Flipkart',69990]],was:66999}
 ];
 /*DEALS-END*/
 $('dealsNote').textContent=DEALS_CHECKED+'. Tap a deal to have the AI check live prices.';
@@ -366,7 +366,7 @@ function demoAnswer(q){
   const d=deals.find(d=>d.n.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2).some(x=>w.includes(x)));
   if(!d)return {t:"Demo mode: live AI isn't available in this view, so I can only show sample deals. Try an iPhone, AirPods, a TV, a tablet, a smartwatch or a laptop."};
   const s=d.s.map(([store,price])=>({store,price}));
-  return {t:'Demo answer with sample prices, not live data.',deal:{demo:1,product:d.n,cheapest:s[0],best:{...s[0],why:'Lowest price in this sample'},others:s.slice(1),checked:'sample data'}};
+  return {t:'From our checked deals list ('+DEALS_CHECKED+'). Ask again for a live check once live AI is on.',deal:{demo:1,product:d.n,cheapest:s[0],best:{...s[0],why:'Lowest price we found'},others:s.slice(1),checked:DEALS_CHECKED.replace(/^Prices checked on /,'')}};
 }
 function dealHTML(d){
   const row=(lab,o,extra,cls)=>{if(!o||!o.store)return '';const L=link(o.store,d.product,o.url,o.asin,d.v);if(d.finding&&!/^Open/.test(L.l))L.l='Finding exact page… '+L.l.replace(/^\w+ on /,'');
