@@ -156,7 +156,7 @@ api.post('/logout', async (req, res) => {
 const { DEAL_SYSTEM, linksPrompt } = require('./prompts');
 const AI_MODEL = env.AI_MODEL || 'claude-sonnet-5-5';
 // Google retires older Gemini models for new keys, so try a list and remember the first one that works.
-const GEMINI_MODELS = (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : []).concat(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview']);
+const GEMINI_MODELS = (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : []).concat(['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3-flash-preview']);
 let geminiModelOk = null;
 // Which AI to use: Claude (ANTHROPIC_API_KEY) or Google Gemini (GEMINI_API_KEY / GOOGLE_API_KEY).
 const geminiKey = () => env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
@@ -204,7 +204,9 @@ async function callGemini(system, userText) {
     if (r.ok) { data = d; if (geminiModelOk !== model) { geminiModelOk = model; console.log('Using Gemini model', model); } break; }
     lastErr = new Error((d.error && d.error.message) || 'AI request failed'); lastErr.status = r.status;
     // 404 / "not found" / "no longer available": try the next model. Anything else (bad key, quota): stop.
-    if (!(r.status === 404 || /not (found|supported)|no longer available/i.test(lastErr.message))) throw lastErr;
+    // 404 / retired model, or 429 quota on this model (new free keys often have 0 quota on bigger models): try the next one.
+    const tryNext = r.status === 404 || /not (found|supported)|no longer available/i.test(lastErr.message) || (r.status === 429 && /quota/i.test(lastErr.message));
+    if (!tryNext) throw lastErr;
     console.error('Gemini model unavailable, trying next:', model);
     if (geminiModelOk === model) geminiModelOk = null;
   }
