@@ -1,5 +1,5 @@
 /* Shared look for DealMind's tracker pages (product, deals). */
-:root{color-scheme:light dark;--bg:light-dark(#f7fbfd,#041a24);--ice:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#4a6470,#9bb8c4);--card:light-dark(#ffffff,#0a2b38);--line:light-dark(#c9e2ec,#174152);--hot:#ff2e7e;--deep:#06222e;--glow:#5fe3ff;--good:light-dark(#0a8f5b,#3fd28f);--warn:light-dark(#b35c00,#ffb15c)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#050811;--ice:rgba(95,227,255,.08);--ink:#eaf6ff;--soft:#8ea7bb;--card:rgba(255,255,255,.035);--line:rgba(120,210,255,.14);--hot:#ff2e7e;--deep:#0a1424;--glow:#5fe3ff;--good:#3fd28f;--warn:#ffb15c;--lime:#b6ff5c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.brand{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0}
@@ -7,7 +7,7 @@ a{color:inherit}button,input,select{font:inherit;font-size:16px}button{cursor:po
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .note{font-size:13px;color:var(--soft)}
-nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top{position:sticky;top:0;z-index:20;background:rgba(5,8,17,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
 .brand{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;text-decoration:none}
 .dot{width:22px;height:22px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--glow) 35%,var(--hot));box-shadow:0 0 16px var(--glow)}
@@ -21,4 +21,12 @@ nav.top .links a{text-decoration:none;font-weight:600;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
 .msg{min-height:1.4em;margin:8px 0 0;font-size:14px;color:var(--hot)}
 @media(max-width:600px){nav.top .links .hide-sm{display:none}.find .btn{padding:10px 14px}}
+
+body{background-color:var(--bg);background-image:radial-gradient(1100px 520px at 10% -10%,rgba(95,227,255,.14),transparent 60%),radial-gradient(900px 480px at 100% 0%,rgba(255,46,126,.12),transparent 60%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(120,210,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,210,255,.05) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+.card,.stat,.row,.deal{backdrop-filter:blur(10px)}
+.btn.hot{background:linear-gradient(90deg,var(--hot),#ff6a3d);box-shadow:0 10px 30px rgba(255,46,126,.3)}
+h1{background:linear-gradient(100deg,#fff 30%,#bfe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.row:hover,.deal:hover{border-color:rgba(95,227,255,.45);box-shadow:0 18px 50px rgba(95,227,255,.1)}
+.find{background:rgba(255,255,255,.05);border-color:rgba(95,227,255,.35)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

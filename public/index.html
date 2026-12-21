@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DealMind AI</title>
-<meta name="claude:search" content="A futuristic, minimal website for an AI electronics shopping assistant that finds the cheapest deals, card offers and EMI plans across online stores. Visitors type or speak a question in a big ask bar or a docked side chatbot, and the AI compares store prices, names the best deal and can read its answer aloud. Includes how-it-works steps, sample picked deals, a price-drop watchlist and a sign-up banner. Like a deal finder, price comparison site or shopping chatbot landing page.">
+<meta name="claude:search" content="A futuristic dark-neon electronics price tracker and AI shopping assistant for India, like BuyHatke for gadgets: paste a product link or search, see price history, compare stores and get price-drop alerts. Visitors type or speak a question in a big ask bar or a docked side chatbot, and the AI compares store prices, names the best deal and can read its answer aloud. Includes how-it-works steps, sample picked deals, a price-drop watchlist and a sign-up banner. Like a deal finder, price comparison site or shopping chatbot landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7fbfd,#041a24);--ice:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#4a6470,#9bb8c4);--card:light-dark(#ffffff,#0a2b38);--line:light-dark(#c9e2ec,#174152);--hot:#ff2e7e;--deep:#06222e;--glow:#5fe3ff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#050811;--ice:rgba(95,227,255,.08);--ink:#eaf6ff;--soft:#8ea7bb;--card:rgba(255,255,255,.035);--line:rgba(120,210,255,.14);--hot:#ff2e7e;--deep:#0a1424;--glow:#5fe3ff;--lime:#b6ff5c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.brand{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
@@ -65,19 +64,29 @@ nav ul a{text-decoration:none;color:var(--soft);font-weight:500;white-space:nowr
 .stores{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:36px;color:#7fa7b5;font-size:14px}
 .stores b{color:#cfe7ef;font-weight:500}
 </style>
-<div class="wrap layout" id="top">
-<main>
-<section class="hero">
+<header class="mega" id="top"><div class="wrap mega-in">
   <h1>Track electronics prices. Buy at the right time.</h1>
   <p>Paste an Amazon or Flipkart link, or type a gadget. See its price history, compare every store, and get an alert when it drops. Electronics only.</p>
+  <div class="panel">
+  <div class="tabs" role="tablist" aria-label="What do you want to do">
+    <button type="button" class="tab on" role="tab" aria-selected="true" data-mode="price"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>Price tracker</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-mode="ai"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>Ask AI</button>
+    <a class="tab" href="/deals"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Today's deals</a>
+  </div>
   <form class="ask" id="heroForm">
     <input id="heroQ" placeholder="Paste a link or type a gadget" aria-label="Product link or gadget name" autocomplete="off">
     <button type="button" class="mic" id="heroMic" aria-label="Speak your question" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="btn hot">Check price</button>
   </form>
+  </div>
+  <div class="trend"><span class="live"></span>Trending now</div>
   <div class="chips" id="chips"></div>
-  <div class="stores">Compares stores like <b>Amazon</b><b>Flipkart</b><b>Croma</b><b>Reliance Digital</b><b>Vijay Sales</b><b>Tata CLiQ</b></div>
-</section>
+  <div class="strip"><div><b>7</b><span>stores compared</span></div><div><b>13</b><span>electronics categories</span></div><div><b>Daily</b><span>price checks</span></div><div><b>Free</b><span>price-drop alerts</span></div></div>
+  <div class="stores">Compares <b>Amazon</b><b>Flipkart</b><b>Croma</b><b>Reliance Digital</b><b>Vijay Sales</b><b>Tata CLiQ</b></div>
+</div></header>
+<div class="wrap layout">
+<main>
+
 
 <style>
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:24px}
@@ -483,7 +492,12 @@ function openChat(){$('chat').classList.add('open');}
 $('fab').onclick=()=>{openChat();$('chatQ').focus();};
 fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;$('navLogin').textContent='Hi, '+d.user.name.split(' ')[0];$('navLogin').href='/account';$('navLogin').classList.add('in');$('navSign').textContent='My account';$('navSign').href='/account';$('navSign').classList.add('in');}).catch(()=>{});
 $('closeChat').onclick=()=>$('chat').classList.remove('open');
-$('heroForm').onsubmit=e=>{e.preventDefault();goProduct($('heroQ').value);};
+let heroMode='price';
+document.querySelectorAll('.tab[data-mode]').forEach(t=>t.onclick=()=>{heroMode=t.dataset.mode;document.querySelectorAll('.tab[data-mode]').forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-selected',x===t)});
+  $('heroQ').placeholder=heroMode==='ai'?'Ask anything, e.g. best phone under ₹25,000':'Paste a link or type a gadget';$('heroForm').querySelector('.btn').textContent=heroMode==='ai'?'Ask AI':'Check price';$('heroQ').focus();});
+$('heroForm').onsubmit=e=>{e.preventDefault();const q=$('heroQ').value;if(heroMode==='ai'){$('heroQ').value='';ask(q,false);document.getElementById('chat').scrollIntoView({behavior:'smooth',block:'center'});}else goProduct(q);};
+try{const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.12});
+  document.querySelectorAll('section.band,.cta').forEach(el=>{el.classList.add('rv');io.observe(el);});}catch(e){}
 $('chatForm').onsubmit=e=>{e.preventDefault();const q=$('chatQ').value;$('chatQ').value='';ask(q,false);};
 $('chips').onclick=e=>{if(e.target.matches('.chip'))goProduct(e.target.textContent);};
 
@@ -568,5 +582,53 @@ if(use){
 }
 }
 </script>
+<style>
+/* ---------- Futuristic layer ---------- */
+body{background:var(--bg);background-image:radial-gradient(1200px 600px at 10% -10%,rgba(95,227,255,.16),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(255,46,126,.14),transparent 60%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(120,210,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,210,255,.06) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+nav{background:rgba(5,8,17,.72)}
+.mega{position:relative;overflow:hidden;padding:clamp(48px,8vw,96px) 0 56px;text-align:center;border-bottom:1px solid var(--line)}
+.mega::before{content:"";position:absolute;left:50%;top:-260px;width:900px;height:900px;margin-left:-450px;border-radius:50%;background:conic-gradient(from 0deg,rgba(95,227,255,.0),rgba(95,227,255,.35),rgba(255,46,126,.35),rgba(182,255,92,.18),rgba(95,227,255,0));filter:blur(90px);opacity:.55;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mega-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.mega h1{font-size:clamp(40px,7vw,78px);line-height:1.02;max-width:16ch;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 20%,var(--glow) 55%,var(--hot) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mega p{color:#a9c3d6;font-size:clamp(16px,2vw,19px);max-width:56ch;margin:20px auto 30px}
+.panel{width:100%;max-width:860px;background:rgba(10,20,36,.62);border:1px solid var(--line);border-radius:28px;padding:14px;backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(95,227,255,.06) inset}
+.tabs{display:flex;gap:6px;padding:4px 4px 12px;overflow-x:auto}
+.tab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--soft);font-weight:600;font-size:15px;padding:10px 16px;border-radius:999px;text-decoration:none;white-space:nowrap;min-height:44px}
+.tab:hover{color:#fff;background:rgba(255,255,255,.05)}
+.tab.on{background:linear-gradient(90deg,rgba(95,227,255,.18),rgba(255,46,126,.18));color:#fff;box-shadow:0 0 0 1px rgba(95,227,255,.35) inset}
+.mega .ask{max-width:none;background:rgba(255,255,255,.05);padding:10px;border-radius:20px;border:1px solid rgba(95,227,255,.35);box-shadow:0 0 50px rgba(95,227,255,.15)}
+.mega .ask input{font-size:18px;padding:12px 16px}
+.mega .ask .btn{min-height:54px;padding:0 28px;font-size:17px;border-radius:14px;background:linear-gradient(90deg,var(--hot),#ff6a3d);box-shadow:0 10px 30px rgba(255,46,126,.35)}
+.trend{display:flex;align-items:center;gap:8px;margin-top:22px;color:var(--soft);font-size:13px;font-weight:600;letter-spacing:.02em}
+.live{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(182,255,92,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(182,255,92,0)}100%{box-shadow:0 0 0 0 rgba(182,255,92,0)}}
+.mega .chips{justify-content:center;margin-top:10px}
+.mega .chip{background:rgba(255,255,255,.04);backdrop-filter:blur(8px)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:860px;margin-top:34px}
+.strip div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px}
+.strip b{display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px;background:linear-gradient(90deg,var(--glow),var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent}
+.strip span{font-size:13px;color:var(--soft)}
+.mega .stores{justify-content:center;margin-top:22px}
+@media(max-width:700px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.mega .ask{flex-wrap:wrap}.mega .ask input{flex:1 1 100%}.mega .ask .btn{flex:1}}
+/* glass cards everywhere */
+.step,.prod,.drop,.cat,.alerts,.wl li,aside{background:var(--card)!important;border:1px solid var(--line)!important;backdrop-filter:blur(10px)}
+.step,.prod,.drop,.cat{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.step:hover,.prod:hover,.drop:hover,.cat:hover{transform:translateY(-4px);border-color:rgba(95,227,255,.45)!important;box-shadow:0 18px 50px rgba(95,227,255,.12),0 0 0 1px rgba(95,227,255,.2)}
+.pic{background:radial-gradient(circle at 50% 40%,rgba(95,227,255,.22),rgba(255,46,126,.08) 60%,transparent)!important;color:#fff!important}
+.step .n{background:linear-gradient(135deg,rgba(95,227,255,.2),rgba(255,46,126,.2))!important}
+.cat svg{filter:drop-shadow(0 0 8px rgba(255,46,126,.6))}
+section.band h2{background:linear-gradient(90deg,#fff,#bfe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta{background:linear-gradient(135deg,rgba(95,227,255,.12),rgba(255,46,126,.14))!important;border:1px solid var(--line)}
+.prod .btn{background:rgba(255,255,255,.06)!important;color:var(--ink)!important}
+.buy{background:linear-gradient(90deg,var(--hot),#ff6a3d)!important;box-shadow:0 8px 24px rgba(255,46,126,.3)}
+.m.a{background:rgba(95,227,255,.08)!important}.m.u{background:linear-gradient(90deg,var(--hot),#ff6a3d)!important;color:#fff!important}
+.af2 input,.alerts input{background:rgba(255,255,255,.04)!important}
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+@media(max-width:1000px){aside{background:#0a1424!important}}
+@media (prefers-reduced-motion:reduce){.mega::before{animation:none}.rv{opacity:1;transform:none}}
+</style>
 </body>
 </html>
