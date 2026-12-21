@@ -74,8 +74,12 @@ Rules:
 - prediction = when the price is most likely to be lowest next, from India's sale calendar (Republic Day Jan, Prime Day Jul, Independence Day Aug, Big Billion Days / Great Indian Festival Sep-Oct, Diwali, year-end) and the model's launch cycle.
 - If it is not electronics, return {"is_electronics": false}. Never invent prices.`;
 
+const store = require('./storeapi');
+
 module.exports = function tracker(ctx) {
-  const { api, db, callAI, parseJSON, clip, optionalUser, requireUser, askLimiter, aiReady, resolveRedirect } = ctx;
+  const { api, db, callAI, parseJSON, clip, optionalUser, requireUser, askLimiter, aiReady: aiOnly, resolveRedirect } = ctx;
+  // Live prices come from SearchAPI (exact store listings) when its key is set, otherwise from the AI.
+  const aiReady = () => store.storeApiReady() || aiOnly();
 
   async function setupTrackerTables() {
     await db.query(`CREATE TABLE IF NOT EXISTS products (
@@ -120,8 +124,38 @@ module.exports = function tracker(ctx) {
       CONSTRAINT fk_watch_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE)`);
   }
 
-  // Look a product up with the AI and save what was found.
+  // Look a product up in the stores' live listings (SearchAPI) and save it.
+  async function lookupFromStores(input, pastedUrl) {
+    const v = await store.lookup(input, pastedUrl);
+    const slug = slugify(v.name);
+    await db.execute(
+      `INSERT INTO products (slug, name, brand, category, mrp, meta, last_checked_at) VALUES (?, ?, ?, ?, ?, ?, NOW())
+       ON DUPLICATE KEY UPDATE name=VALUES(name), brand=COALESCE(NULLIF(VALUES(brand),''), brand), category=VALUES(category),
+         mrp=COALESCE(NULLIF(VALUES(mrp),0), mrp), last_checked_at=NOW()`,
+      [slug, v.name, clip(v.brand, 80) || null, v.category, v.mrp || null, JSON.stringify({ image: v.image || '' })]);
+    const [[p]] = await db.execute('SELECT id FROM products WHERE slug = ?', [slug]);
+    for (const o of v.offers) {
+      await db.execute(
+        `INSERT INTO product_offers (product_id, store, price, url, url_key, in_stock, checked_at) VALUES (?, ?, ?, ?, ?, ?, NOW())
+         ON DUPLICATE KEY UPDATE price=VALUES(price), url=VALUES(url), url_key=VALUES(url_key), in_stock=VALUES(in_stock), checked_at=NOW()`,
+        [p.id, o.store, o.price, o.url, urlKeys(o.url)[0] || null, o.in_stock ? 1 : 0]);
+      await db.execute(
+        `INSERT INTO price_points (product_id, store, price, source, recorded_at) VALUES (?, ?, ?, 'live', CURDATE())
+         ON DUPLICATE KEY UPDATE price=LEAST(price, VALUES(price))`, [p.id, o.store, o.price]);
+    }
+    // A store that no longer lists this exact model is marked out of stock rather than shown with an old price.
+    const stores = v.offers.map(o => o.store);
+    await db.query(`UPDATE product_offers SET in_stock = 0 WHERE product_id = ? AND store NOT IN (?) AND checked_at < NOW() - INTERVAL 1 DAY`, [p.id, stores]);
+    return p.id;
+  }
+
   async function lookupAndSave(input, pastedUrl) {
+    if (store.storeApiReady()) return lookupFromStores(input, pastedUrl);
+    return lookupWithAI(input, pastedUrl);
+  }
+
+  // Look a product up with the AI and save what was found.
+  async function lookupWithAI(input, pastedUrl) {
     let userText = `Today is ${new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long' })}.\n`;
     if (pastedUrl) userText += `The shopper pasted this product page: ${pastedUrl}\nIdentify the exact product from it (the link text usually names it), then compare it across stores.`;
     else userText += `The shopper is looking for: ${input}\nIf several models match, pick the most popular current one and compare it across stores.`;
@@ -235,8 +269,9 @@ module.exports = function tracker(ctx) {
     }
     let watch = null;
     if (uid) { const [w] = await db.execute('SELECT target_price FROM watches WHERE user_id = ? AND product_id = ?', [uid, id]); watch = w[0] || null; }
-    return { id: p.id, name: p.name, brand: p.brand, category: p.category, mrp: p.mrp, checked_at: p.last_checked_at,
-      current, lowest, highest, average, verdict, prediction: meta.prediction || null, lowest_info: meta.lowest || null, tip: meta.tip || '',
+    const prediction = meta.prediction || (current ? store.forecast(p.category, current, prices.length >= 3 ? lowest : 0) : null);
+    return { id: p.id, name: p.name, brand: p.brand, category: p.category, mrp: p.mrp, checked_at: p.last_checked_at, image: meta.image || '',
+      current, lowest, highest, average, verdict, prediction, lowest_info: meta.lowest || null, tip: meta.tip || '',
       offers: offers.map(o => ({ store: o.store, price: o.price, in_stock: !!o.in_stock, checked_at: o.checked_at,
         url: o.url || searchUrl(o.store, p.name),
         exact: !!o.url })),

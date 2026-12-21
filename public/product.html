@@ -137,7 +137,7 @@ function render(){
 
   ${(p&&p.when)||(lo&&lo.price)||d.tip?`<section class="blk"><h2>When to buy</h2><div class="pred">
     ${lo&&lo.price?`<div class="card"><small class="note">Lowest in the last year</small><b>${inr(lo.price)}</b><span class="note">${esc([lo.month,lo.event].filter(Boolean).join(' · '))}</span></div>`:''}
-    ${p&&p.when?`<div class="card"><small class="note">AI prediction: next lowest price</small><b>${esc(p.when)}</b><span class="note">${p.expected_price?'About '+inr(p.expected_price)+'. ':''}${esc(p.reason||'')} ${p.confidence?'Confidence: '+esc(p.confidence)+'.':''}</span></div>`:''}
+    ${p&&p.when?`<div class="card"><small class="note">${p.source==='calendar'?'Forecast: next good time to buy':'AI prediction: next lowest price'}</small><b>${esc(p.when)}</b><span class="note">${p.expected_price?'About '+inr(p.expected_price)+'. ':''}${esc(p.reason||'')} ${p.confidence?'Confidence: '+esc(p.confidence)+'.':''}</span></div>`:''}
     ${d.tip?`<div class="card"><small class="note">Tip</small><b style="font-size:16px;font-family:Inter,sans-serif">${esc(d.tip)}</b></div>`:''}
   </div><p class="note">Predictions are estimates from past sales, not a guarantee.</p></section>`:''}`;
   drawChart();
