@@ -17,7 +17,6 @@ const DB_PORT = env.DB_PORT || env.MYSQLPORT || 3306;
 const DB_USER = env.DB_USER || env.MYSQLUSER || 'root';
 const DB_PASSWORD = env.DB_PASSWORD || env.MYSQLPASSWORD || '';
 const DB_NAME = env.DB_NAME || env.MYSQLDATABASE || 'dealmind';
-const JWT_SECRET = env.JWT_SECRET;
 
 // Aiven and other cloud MySQL give one "Service URI" like mysql://user:pass@host:port/defaultdb?ssl-mode=REQUIRED
 let dbConf = { host: DB_HOST, port: +DB_PORT, user: DB_USER, password: DB_PASSWORD, database: DB_NAME };
@@ -27,6 +26,12 @@ if (env.DATABASE_URL) {
     password: decodeURIComponent(u.password), database: u.pathname.slice(1) || 'defaultdb' };
 }
 const useSSL = env.DB_SSL === 'true' || /ssl-mode=required/i.test(env.DATABASE_URL || '');
+// Hostinger gives "localhost"; Node.js should use 127.0.0.1 (localhost can resolve to IPv6, which the DB user may not allow).
+if (dbConf.host === 'localhost') dbConf.host = '127.0.0.1';
+// Login cookie key: JWT_SECRET if set, else derived on the server from the database password (never shown to anyone).
+const JWT_SECRET = env.JWT_SECRET || (dbConf.password
+  ? require('crypto').createHmac('sha256', dbConf.password).update('dealmind-login-key-v1').digest('hex')
+  : undefined);
 if (useSSL) dbConf.ssl = env.DB_CA ? { ca: env.DB_CA.replace(/\\n/g, '\n') } : { rejectUnauthorized: false };
 const COOKIE_SECURE = env.COOKIE_SECURE || (env.RAILWAY_ENVIRONMENT || env.AWS_LAMBDA_FUNCTION_NAME || env.NETLIFY ? 'true' : 'false');
 
