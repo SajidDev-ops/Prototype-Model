@@ -9,10 +9,16 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const mysql = require('mysql2/promise');
 
-const {
-  PORT = 3000, DB_HOST = 'localhost', DB_PORT = 3306, DB_USER, DB_PASSWORD,
-  DB_NAME = 'dealmind', JWT_SECRET, COOKIE_SECURE = 'false'
-} = process.env;
+// Works with your own .env (DB_*) or with Railway's MySQL variables (MYSQL*), whichever is set.
+const env = process.env;
+const PORT = env.PORT || 3000;
+const DB_HOST = env.DB_HOST || env.MYSQLHOST || 'localhost';
+const DB_PORT = env.DB_PORT || env.MYSQLPORT || 3306;
+const DB_USER = env.DB_USER || env.MYSQLUSER || 'root';
+const DB_PASSWORD = env.DB_PASSWORD || env.MYSQLPASSWORD || '';
+const DB_NAME = env.DB_NAME || env.MYSQLDATABASE || 'dealmind';
+const JWT_SECRET = env.JWT_SECRET;
+const COOKIE_SECURE = env.COOKIE_SECURE || (env.RAILWAY_ENVIRONMENT ? 'true' : 'false');
 
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
   console.error('Set JWT_SECRET in .env to a random string of at least 32 characters.');
@@ -132,6 +138,29 @@ app.post('/api/logout', async (req, res) => {
 // ---------- Website pages ----------
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
+// Create the tables on first start, so no manual SQL step is needed.
+async function setupTables() {
+  await db.query(`CREATE TABLE IF NOT EXISTS users (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(190) NOT NULL UNIQUE,
+    phone VARCHAR(20) NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_login_at TIMESTAMP NULL)`);
+  await db.query(`CREATE TABLE IF NOT EXISTS login_events (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NULL,
+    email VARCHAR(190) NOT NULL,
+    event ENUM('signup','login_ok','login_failed','logout') NOT NULL,
+    ip VARCHAR(45) NULL,
+    user_agent VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (user_id), INDEX (email),
+    CONSTRAINT fk_events_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL)`);
+}
+
 db.query('SELECT 1')
+  .then(setupTables)
   .then(() => app.listen(PORT, () => console.log(`DealMind running at http://localhost:${PORT}`)))
   .catch(err => { console.error('Cannot connect to MySQL:', err.message, '\nCheck DB_* values in .env and that you ran schema.sql.'); process.exit(1); });

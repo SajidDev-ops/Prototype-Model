@@ -39,13 +39,17 @@ To see them: `mysql -u root -p dealmind -e "SELECT * FROM users; SELECT * FROM l
    ```
 5. Open **http://localhost:3000**, then click **Sign up**.
 
-## Put it online
+## Put it online on Railway (about 10 minutes)
 
-Any host that runs Node.js and MySQL works, such as Railway, Render or Hostinger VPS:
-1. Create a MySQL database on the host and run `schema.sql` in it.
-2. Upload this folder (or push it to GitHub and connect it).
-3. Add the same settings from `.env` in the host's "Environment variables" screen, and set `COOKIE_SECURE=true`.
-4. Start command: `npm start`.
+1. Go to **railway.app** → **Login with GitHub**.
+2. **New Project** → **Deploy from GitHub repo** → pick **Prototype-Model**.
+3. In the project, click **+ Create** (or **New**) → **Database** → **MySQL**.
+4. Click your website service (Prototype-Model) → **Variables** → add:
+   - `JWT_SECRET` = a long random string (at least 32 characters)
+   - **Add Reference** → choose the MySQL service and add `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`
+5. Website service → **Settings** → **Networking** → **Generate Domain**. Edit the name to **dealmind** if it's free → your site is at `https://dealmind.up.railway.app`.
+
+The tables are created automatically the first time the site starts. No SQL needed.
 
 ## Security built in
 

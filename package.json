@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "DealMind AI electronics deal finder with login and signup stored in MySQL",
   "main": "server.js",
+  "engines": { "node": ">=18" },
   "type": "commonjs",
   "scripts": {
     "start": "node server.js"
