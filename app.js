@@ -158,9 +158,9 @@ const AI_MODEL = env.AI_MODEL || 'claude-sonnet-5-5';
 // Google retires older Gemini models for new keys, so try a list and remember the first one that works.
 const GEMINI_MODELS = (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : []).concat(['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3-flash-preview']);
 let geminiModelOk = null;
-// Which AI to use: Claude (ANTHROPIC_API_KEY) or Google Gemini (GEMINI_API_KEY / GOOGLE_API_KEY).
+// Which AI to use: Claude (ANTHROPIC_API_KEY), then Groq (GROQ_API_KEY), then Google Gemini (GEMINI_API_KEY / GOOGLE_API_KEY).
 const geminiKey = () => env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
-const aiReady = () => !!(env.ANTHROPIC_API_KEY || geminiKey());
+const aiReady = () => !!(env.ANTHROPIC_API_KEY || env.GROQ_API_KEY || geminiKey());
 const optionalUser = (req, res, next) => {
   try { req.uid = jwt.verify(req.cookies[COOKIE] || '', JWT_SECRET).uid; } catch { req.uid = null; }
   next();
@@ -218,7 +218,51 @@ async function callGemini(system, userText) {
   return { text, sources: [...new Set(sources)] };
 }
 async function callAI(system, userText, maxSearches) {
-  return env.ANTHROPIC_API_KEY ? callClaude(system, userText, maxSearches) : callGemini(system, userText);
+  if (env.ANTHROPIC_API_KEY) return callClaude(system, userText, maxSearches);
+  if (env.GROQ_API_KEY) return callGroq(system, userText);
+  return callGemini(system, userText);
+}
+
+// Groq: OpenAI's open GPT-OSS models with Groq's built-in browser search (live web pages).
+const GROQ_MODELS = (env.GROQ_MODEL ? [env.GROQ_MODEL] : []).concat(['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
+let groqModelOk = null;
+function urlsIn(x, out = []) {
+  if (typeof x === 'string') { for (const m of x.match(/https?:\/\/[^\s"'<>)\]】]+/g) || []) out.push(m.replace(/[.,;]+$/, '')); }
+  else if (Array.isArray(x)) x.forEach(v => urlsIn(v, out));
+  else if (x && typeof x === 'object') Object.values(x).forEach(v => urlsIn(v, out));
+  return out;
+}
+async function callGroq(system, userText) {
+  const base = env.GROQ_BASE_URL || 'https://api.groq.com';
+  const models = groqModelOk ? [groqModelOk] : [...new Set(GROQ_MODELS)];
+  let lastErr = null;
+  for (const model of models) {
+    const r = await fetch(`${base}/openai/v1/chat/completions`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.GROQ_API_KEY },
+      body: JSON.stringify({
+        model, temperature: 0.3, max_completion_tokens: 6000, reasoning_effort: 'low',
+        messages: [{ role: 'system', content: system }, { role: 'user', content: userText }],
+        tools: [{ type: 'browser_search' }], tool_choice: 'required'
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      if (groqModelOk !== model) { groqModelOk = model; console.log('Using Groq model', model); }
+      const msg = ((d.choices || [])[0] || {}).message || {};
+      // Citation marks like 【2†L6-L10】 are removed so the JSON answer parses cleanly.
+      const text = String(msg.content || '').replace(/【[^】]*】/g, '');
+      // Real page addresses the browser search visited (used to check the store links the AI gives).
+      const sources = [...new Set(urlsIn([msg.executed_tools, msg.tool_calls]))].slice(0, 40);
+      return { text, sources };
+    }
+    lastErr = new Error((d.error && d.error.message) || 'AI request failed'); lastErr.status = r.status;
+    const tryNext = r.status === 404 || r.status === 429 || /not (found|supported)|does not exist|decommissioned/i.test(lastErr.message);
+    if (!tryNext) throw lastErr;
+    console.error('Groq model unavailable, trying next:', model, r.status);
+    if (groqModelOk === model) groqModelOk = null;
+  }
+  throw lastErr || new Error('No Groq model available');
 }
 
 async function callClaude(system, userText, maxSearches) {

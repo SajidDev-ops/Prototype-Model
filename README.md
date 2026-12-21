@@ -10,7 +10,7 @@ Owner: Mohammed Sajid
 - **Deals feed** (/deals): biggest drops below the usual price, by category.
 - **AI chatbot** on the home page for questions.
 
-Price history is built in your MySQL database (tables `products`, `product_offers`, `price_points`, `watches`). Every product someone checks is re-checked automatically about once a day (5 products every 2 hours by default; change with `TRACKER_REFRESH_PER_RUN`). Live prices come from **SearchAPI** (`SEARCHAPI_API_KEY`, from searchapi.io): it reads the real Amazon.in and Flipkart listings, so prices and product links are exact, and the exact model is matched (an iPhone 16 never matches an iPhone 16 Pro or a phone case). Each check uses 2 SearchAPI searches. Without that key, the tracker falls back to the AI (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY`). The "when to buy" forecast uses India's sale calendar plus the product's own price history.
+Price history is built in your MySQL database (tables `products`, `product_offers`, `price_points`, `watches`). Every product someone checks is re-checked automatically about once a day (5 products every 2 hours by default; change with `TRACKER_REFRESH_PER_RUN`). Live prices come from **SearchAPI** (`SEARCHAPI_API_KEY`, from searchapi.io): it reads the real Amazon.in and Flipkart listings, so prices and product links are exact, and the exact model is matched (an iPhone 16 never matches an iPhone 16 Pro or a phone case). Each check uses 2 SearchAPI searches. Without that key, the tracker falls back to the AI (`ANTHROPIC_API_KEY`, then `GROQ_API_KEY`, then `GEMINI_API_KEY`; Groq uses GPT-OSS with live browser search). The "when to buy" forecast uses India's sale calendar plus the product's own price history.
 
 ## What's inside
 
