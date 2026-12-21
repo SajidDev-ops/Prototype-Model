@@ -300,7 +300,7 @@ module.exports = function tracker(ctx) {
   api.get('/deals', async (req, res, next) => {
     try {
       const cat = CATEGORIES.includes(req.query.category) ? req.query.category : null;
-      const limit = Math.min(48, Math.max(1, +req.query.limit || 24));
+      const limit = Math.min(200, Math.max(1, +req.query.limit || 24));
       const [rows] = await db.query(`
         SELECT p.id, p.name, p.category, p.mrp, cur.price AS current, cur.store,
                (SELECT ROUND(AVG(pp.price)) FROM price_points pp WHERE pp.product_id = p.id AND pp.recorded_at > CURDATE() - INTERVAL 6 MONTH) AS average,
@@ -317,7 +317,12 @@ module.exports = function tracker(ctx) {
         const vsMrp = r.mrp && r.current < r.mrp ? Math.round((1 - r.current / r.mrp) * 100) : 0;
         const basis = vsAvg >= 3 ? 'usual' : 'mrp';
         return { ...r, drop: basis === 'usual' ? vsAvg : vsMrp, basis, at_lowest: !!(r.lowest && r.current <= r.lowest * 1.02) };
-      }).filter(r => r.drop > 0).sort((a, b) => b.drop - a.drop).slice(0, limit);
+      });
+      // Drops first (biggest first); with ?all=1 the other tracked products follow, cheapest first.
+      const drops = list.filter(r => r.drop > 0).sort((a, b) => b.drop - a.drop);
+      const rest = req.query.all ? list.filter(r => !(r.drop > 0)).sort((a, b) => a.current - b.current) : [];
+      list.length = 0; list.push(...drops, ...rest);
+      list.splice(limit);
       res.json({ deals: list, categories: CATEGORIES });
     } catch (e) { next(e); }
   });

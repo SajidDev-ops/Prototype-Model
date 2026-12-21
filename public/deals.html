@@ -34,7 +34,7 @@
 </div></nav>
 <header class="hero"><div class="wrap">
   <h1>Electronics price drops today</h1>
-  <p>Products tracked by DealMind that are cheaper than their usual price right now, biggest drops first. Prices are re-checked every day.</p>
+  <p>Every product DealMind tracks, with the biggest price drops first. Prices are re-checked every day.</p>
   <form class="find" id="find"><input id="q" placeholder="Paste an Amazon or Flipkart link, or type a gadget" aria-label="Product link or name" autocomplete="off"><button class="btn hot">Check price</button></form>
 </div></header>
 <main class="wrap">
@@ -55,18 +55,18 @@ function drawCats(){
 async function load(){
   $('list').innerHTML='<div class="empty">Loading deals…</div>';
   try{
-    const r=await fetch('/api/deals?limit=48'+(cat?'&category='+encodeURIComponent(cat):''));
+    const r=await fetch('/api/deals?all=1&limit=200'+(cat?'&category='+encodeURIComponent(cat):''));
     const d=await r.json();cats=d.categories||cats;drawCats();
     $('list').innerHTML=d.deals.length?`<div class="grid">${d.deals.map(x=>`
       <a class="deal" href="/product?id=${+x.id}">
-        <span class="tag">${+x.drop}% ${x.basis==='usual'?'below usual':'off MRP'}</span>
+        ${x.drop>0?`<span class="tag">${+x.drop}% ${x.basis==='usual'?'below usual':'off MRP'}</span>`:'<span class="tag" style="opacity:.6">Tracking</span>'}
         <span class="cat">${esc(x.category||'')}</span>
         <h3>${esc(x.name)}</h3>
-        <div><b>${inr(x.current)}</b>${x.basis==='usual'?`<s>${inr(x.average)}</s>`:x.mrp?`<s>${inr(x.mrp)}</s>`:''}</div>
+        <div><b>${inr(x.current)}</b>${!(x.drop>0)?'':x.basis==='usual'?`<s>${inr(x.average)}</s>`:x.mrp?`<s>${inr(x.mrp)}</s>`:''}</div>
         <span class="note">Best at ${esc(x.store)}</span>
         ${x.at_lowest?'<span class="low">Lowest price we have tracked</span>':''}
       </a>`).join('')}</div>`
-      :`<div class="empty"><b>No price drops in ${esc(cat||'electronics')} right now.</b><br>Search a product above to start tracking it. We check tracked products every day.</div>`;
+      :`<div class="empty"><b>We're adding ${esc(cat||'electronics')} right now.</b><br>New products appear here every few minutes. You can also search any product above to check its price now.</div>`;
   }catch(e){$('list').innerHTML='<div class="empty">Could not load deals. Please refresh.</div>';}
 }
 $('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;history.replaceState(null,'',cat?'/deals?category='+encodeURIComponent(cat):'/deals');load();};
