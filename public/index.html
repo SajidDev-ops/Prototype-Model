@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealMind AI</title>
+<meta name="claude:search" content="A futuristic, minimal website for an AI electronics shopping assistant that finds the cheapest deals, card offers and EMI plans across online stores. Visitors type or speak a question in a big ask bar or a docked side chatbot, and the AI compares store prices, names the best deal and can read its answer aloud. Includes how-it-works steps, sample picked deals, a price-drop watchlist and a sign-up banner. Like a deal finder, price comparison site or shopping chatbot landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7fbfd,#041a24);--ice:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#4a6470,#9bb8c4);--card:light-dark(#ffffff,#0a2b38);--line:light-dark(#c9e2ec,#174152);--hot:#ff2e7e;--deep:#06222e;--glow:#5fe3ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}a{color:inherit}
+button,input{font:inherit;font-size:16px}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.note{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;min-height:64px}
+.brand{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;text-decoration:none}
+.dot{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--glow) 35%,var(--hot) 100%);box-shadow:0 0 16px var(--glow)}
+nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{text-decoration:none;color:var(--soft);font-weight:500;white-space:nowrap}
+@media(max-width:960px){nav ul{display:none}nav ul+*{margin-left:auto}}nav ul a:hover{color:var(--ink)}
+.btn{border:0;border-radius:999px;padding:12px 22px;min-height:44px;font-weight:600;background:var(--ink);color:var(--bg)}
+.btn.hot{background:var(--hot);color:#fff}
+.navlink{text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}nav .btn{white-space:nowrap}.dot{flex:none}
+@media(max-width:600px){.navlink.in{display:none}nav .btn.in{margin-left:auto}}
+@media(max-width:760px){nav ul{display:none}.navlink{margin-left:auto}}
+</style>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><span class="dot"></span>DealMind</a>
+  <ul><li><a href="#cats">Categories</a></li><li><a href="#how">How it works</a></li><li><a href="#picks">Deals</a></li><li><a href="#alerts">Price alerts</a></li><li><a href="#join">Join</a></li></ul>
+  <a class="navlink" id="navLogin" href="/login">Log in</a><a class="btn hot" id="navSign" href="/signup" style="text-decoration:none">Sign up</a>
+</div></nav>
+
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.hero{background:var(--deep);color:#e6f4f9;border-radius:28px;padding:clamp(28px,5vw,64px);position:relative;overflow:hidden;margin-top:28px;min-height:520px;display:flex;flex-direction:column;justify-content:center}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(95,227,255,.45),rgba(255,46,126,.25) 50%,transparent 70%);filter:blur(10px);animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(36px,6vw,52px);max-width:14ch}
+.hero p{color:#9bc7d6;font-size:18px;max-width:46ch;margin:18px 0 28px}
+.ask{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(95,227,255,.45);border-radius:999px;padding:8px;box-shadow:0 0 40px rgba(95,227,255,.18);max-width:640px}
+.ask input{flex:1;background:none;border:0;color:#fff;padding:10px 14px;outline:none}
+.ask input::placeholder{color:#7fa7b5}
+.mic{width:48px;height:48px;border-radius:50%;border:0;background:rgba(95,227,255,.15);color:var(--glow);display:grid;place-items:center;flex:none}
+.mic.on{background:var(--hot);color:#fff;box-shadow:0 0 0 6px rgba(255,46,126,.25)}
+.mic[hidden]{display:none}
+@media(max-width:600px){.ask .btn{padding:12px 16px}.ask input{padding:10px 8px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:transparent;border:1px solid rgba(155,199,214,.4);color:#cfe7ef;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.chip:hover{border-color:var(--glow);color:#fff}
+.stores{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:36px;color:#7fa7b5;font-size:14px}
+.stores b{color:#cfe7ef;font-weight:500}
+</style>
+<div class="wrap layout" id="top">
+<main>
+<section class="hero">
+  <h1>Ask AI. Get the best electronics deal. Instantly.</h1>
+  <p>Phones, laptops, TVs, earbuds, appliances. Your AI shopper checks every store, card offer and EMI plan, then tells you exactly where to buy. Type it or just say it.</p>
+  <form class="ask" id="heroForm">
+    <input id="heroQ" placeholder="Search a gadget" aria-label="Ask the AI shopper" autocomplete="off">
+    <button type="button" class="mic" id="heroMic" aria-label="Speak your question" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="btn hot">Find deal</button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div class="stores">Compares stores like <b>Amazon</b><b>Flipkart</b><b>Croma</b><b>Reliance Digital</b><b>Vijay Sales</b><b>Tata CLiQ</b></div>
+</section>
+
+<style>
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:24px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:start;color:var(--ink);display:flex;flex-direction:column;gap:10px;min-height:44px}
+.cat:hover{border-color:var(--hot)}
+.cat svg{color:var(--hot)}.cat b{font-weight:600;font-size:15px}
+</style>
+<section class="band" id="cats">
+  <h2>Shop electronics by category</h2>
+  <div class="cats" id="catGrid"></div>
+</section>
+
+<style>
+section.band{padding:72px 0 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.step .n{width:44px;height:44px;border-radius:14px;background:var(--ice);display:grid;place-items:center;color:var(--hot);margin-bottom:16px}
+.step h3{font-size:20px;margin-bottom:6px}.step p{margin:0;color:var(--soft)}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="how">
+  <h2>Three seconds from question to best price</h2>
+  <div class="steps">
+    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg></div><h3>Ask</h3><p>Type or speak what you want, with your budget if you have one.</p></div>
+    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>AI compares</h3><p>It searches store prices, offers and bank discounts for you.</p></div>
+    <div class="step"><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><h3>Grab the deal</h3><p>See the cheapest store first, with links to check it yourself.</p></div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:28px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.pic{height:130px;border-radius:14px;background:var(--ice);display:grid;place-items:center;color:var(--ink);margin-bottom:6px}
+.prod h3{font-size:17px;font-family:Inter,sans-serif;font-weight:600;line-height:1.3}
+.price{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px;font-weight:700}
+.was{color:var(--soft);text-decoration:line-through;font-size:14px;margin-left:6px}
+.tag{align-self:flex-start;background:var(--hot);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.prod .btn{margin-top:auto;background:var(--ice);color:var(--ink)}
+.prod .btn:hover{background:var(--ink);color:var(--bg)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+</style>
+<section class="band" id="picks">
+  <div class="head"><h2>Today's AI-picked deals</h2><span class="note" id="dealsNote"></span></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.alerts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;background:var(--ice);border-radius:28px;padding:clamp(24px,4vw,48px);margin-top:28px}
+.alerts p{color:var(--soft)}
+.af{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.af input{flex:1 1 160px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;min-height:48px}
+.af input#watchPrice{flex:0 1 140px}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.wl li{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wl li span{flex:1}.wl small{color:var(--soft)}
+.wl button{border:0;background:none;color:var(--hot);font-weight:600;min-height:44px;padding:0 8px}
+@media(max-width:760px){.alerts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="alerts">
+  <h2>Never miss a price drop</h2>
+  <div class="alerts">
+    <div>
+      <p>Add anything you want to buy and your target price. Check any time and the AI tells you if it's dropped to your price yet.</p>
+      <form class="af" id="watchForm">
+        <input id="watchName" placeholder="Product, e.g. Sony WH-1000XM5" aria-label="Product to watch" required>
+        <input id="watchPrice" type="number" inputmode="numeric" placeholder="Target ₹" aria-label="Target price in rupees" required>
+        <button class="btn">Watch</button>
+      </form>
+      <p class="note">Saved in this browser only.</p>
+    </div>
+    <ul class="wl" id="wl"></ul>
+  </div>
+</section>
+
+<style>
+.cta{background:var(--deep);color:#e6f4f9;border-radius:28px;padding:clamp(28px,5vw,56px);margin:72px 0 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.cta h2{color:#fff}.cta p{color:#9bc7d6}
+.cta form{display:flex;flex-wrap:wrap;gap:10px}
+.cta input{flex:1 1 200px;border:1px solid rgba(95,227,255,.4);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:12px 18px;min-height:48px}
+#joinMsg{color:var(--glow);margin:10px 0 0;min-height:1.5em}
+@media(max-width:760px){.cta{grid-template-columns:minmax(0,1fr)}}
+footer{padding:40px 0 120px;display:flex;flex-wrap:wrap;gap:16px 28px;color:var(--soft);font-size:14px}
+footer .brand{font-size:18px;color:var(--ink);margin-right:auto}
+</style>
+<section class="cta" id="join">
+  <div><h2>Start saving with your AI shopper</h2><p>Join the early access list and be first to try price alerts by email.</p><p class="own">Founded and owned by <b>Mohammed Sajid</b></p></div>
+  <div>
+    <form id="joinForm"><input id="joinEmail" type="email" placeholder="you@email.com" aria-label="Email" required><button class="btn hot">Join free</button></form>
+    <p id="joinMsg" aria-live="polite"></p>
+  </div>
+</section>
+<footer><span class="brand"><span class="dot"></span>DealMind</span><a href="#how">How it works</a><a href="#picks">Deals</a><a href="#alerts">Alerts</a><span>© 2026 DealMind · Owner: Mohammed Sajid</span></footer>
+</main>
+
+<style>
+aside{position:sticky;top:84px;margin-top:28px;height:calc(100vh - 110px);min-height:520px;background:var(--card);border:1px solid var(--line);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(6,34,46,.12)}
+.ah{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.orb{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--glow) 35%,var(--hot));box-shadow:0 0 22px var(--glow);flex:none}
+.orb.busy{animation:pulse 1.2s ease-in-out infinite}
+.ah h3{font-size:18px}.ah small{color:var(--soft);display:block;font-size:13px}
+.tog{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);min-height:44px}
+.tog[hidden]{display:none}
+.close{display:none;border:0;background:none;color:var(--ink);font-size:26px;width:44px;height:44px}
+#log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:88%;padding:12px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.m.u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+.m.a{align-self:flex-start;background:var(--ice);border-bottom-left-radius:6px}
+.m .src{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;white-space:normal}
+.m .src a{font-size:12px;background:var(--card);border-radius:999px;padding:4px 10px;text-decoration:none;border:1px solid var(--line)}
+.m .say{display:block;margin-top:8px;border:0;background:none;color:var(--hot);font-weight:600;font-size:13px;padding:6px 0;min-height:32px}
+.deal{display:flex;flex-direction:column;gap:8px;margin-top:10px;white-space:normal}
+.pn{font-weight:600;font-size:14px}
+.dr{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+.dr.cheap{outline:2px solid var(--glow)}.dr.best{outline:2px solid var(--hot)}
+.dl{display:flex;flex-direction:column;gap:1px;flex:1 1 140px}
+.dl small{font-size:12px;color:var(--soft);font-weight:600}
+.dr.cheap small{color:#0a8fb0}.dr.best small{color:var(--hot)}
+.dl b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:16px}
+.pp{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:18px}
+.dl em{font-style:normal;color:var(--soft);font-size:13px}
+.go{flex:none;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;min-height:36px;display:inline-flex;align-items:center}
+.dr.best .go{background:var(--hot);color:#fff}
+.tip{font-size:14px}.ck{font-size:12px;color:var(--soft)}
+.box{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.box>small{font-size:12px;color:var(--soft);font-weight:600}
+.ln{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
+.ln em{font-style:normal;color:var(--soft);font-size:12px}.ln .r{text-align:end;flex:none}
+.hot{color:var(--hot)}.nc{font-style:normal;background:var(--hot);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.tens{display:flex;flex-wrap:wrap;gap:6px}
+.ten{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px}
+.ten.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dr.lowr{outline:1px dashed var(--line)}.dr.pred{background:var(--deep);color:#e6f4f9}.dr.pred small{color:var(--glow)}.dr.pred em{color:#9bc7d6}
+.hist{background:var(--card);border-radius:14px;padding:10px 12px}.hist small{font-size:12px;color:var(--soft);font-weight:600}
+.bars{display:flex;gap:4px;align-items:flex-end;height:90px;margin-top:6px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.bar span{width:100%;background:var(--line);border-radius:4px 4px 0 0}.bar.lo span{background:var(--hot)}
+.bar i{font-style:normal;font-size:10px;color:var(--soft)}
+.af2{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);align-items:center}
+.af2 input{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:12px 16px;min-height:48px}
+.af2 .mic{background:var(--ice);color:var(--ink)}
+.send{width:48px;height:48px;border-radius:50%;border:0;background:var(--hot);color:#fff;display:grid;place-items:center;flex:none}
+.wave{display:none;gap:3px;align-items:center;height:20px;padding:0 18px 8px;color:var(--hot);font-size:13px}
+.wave.on{display:flex}
+.wave i{width:3px;height:100%;background:var(--hot);border-radius:2px;animation:w .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}
+@keyframes w{50%{transform:scaleY(.3)}}
+.fab{display:none;position:fixed;right:18px;bottom:18px;z-index:40;border:0;border-radius:999px;background:var(--deep);color:#fff;padding:10px 18px 10px 10px;align-items:center;gap:10px;font-weight:600;box-shadow:0 10px 30px rgba(6,34,46,.35)}
+@media(max-width:1000px){
+  aside{position:fixed;inset:auto 0 0 0;top:auto;height:82vh;margin:0;border-radius:28px 28px 0 0;z-index:50;transform:translateY(105%);transition:transform .3s}
+  aside.open{transform:none}
+  .close{display:block}.fab{display:flex}
+}
+</style>
+<aside id="chat" aria-label="AI shopping assistant">
+  <div class="ah">
+    <div class="orb" id="orb"></div>
+    <div><h3>DealMind AI</h3><small id="status">Ask me where to buy anything cheapest</small></div>
+    <label class="tog" id="voiceTog" hidden><input type="checkbox" id="autoVoice"> Voice replies</label>
+    <button class="close" id="closeChat" aria-label="Close chat">×</button>
+  </div>
+  <div id="log" aria-live="polite"></div>
+  <div class="wave" id="wave"><i></i><i></i><i></i><i></i>&nbsp; Listening…</div>
+  <form class="af2" id="chatForm">
+    <button type="button" class="mic" id="chatMic" aria-label="Tap to speak" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <input id="chatQ" placeholder="Ask about any product…" aria-label="Message the AI" autocomplete="off">
+    <button class="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</aside>
+</div>
+<button class="fab" id="fab"><span class="orb" style="width:34px;height:34px"></span>Ask AI</button>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+
+const examples=['Cheapest iPhone 16 128GB','Samsung Galaxy S25 EMI options','55-inch TV under ₹40,000','Best laptop for students under ₹50,000','1.5 ton inverter AC deal'];
+$('chips').innerHTML=examples.map(e=>`<button type="button" class="chip">${esc(e)}</button>`).join('');
+
+const icon={
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  buds:'<path d="M7 4a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3h1V4zM17 4a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-1V4zM8 13v6M16 13v6"/>',
+  tv:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/>',
+  tab:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',
+  cam:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
+  game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 12h.01M18 14h.01"/>',
+  spk:'<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M12 6h.01"/>',
+  ac:'<rect x="2" y="4" width="20" height="8" rx="2"/><path d="M6 16v2M12 16v4M18 16v2"/>',
+  fridge:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M8 5v2M8 12v3"/>',
+  wash:'<rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M8 5h.01M11 5h.01"/>',
+  mon:'<rect x="2" y="3" width="20" height="13" rx="2"/><path d="M12 16v4M8 20h8"/>',
+  watch:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h6v-4"/>',
+  laptop:'<rect x="4" y="4" width="16" height="11" rx="1"/><path d="M2 19h20"/>'
+};
+// Deal cards. Refreshed by a daily scheduled task between the markers below.
+/*DEALS-START*/
+const DEALS_CHECKED='Sample prices for this demo';
+const deals=[
+  {n:'Apple iPhone 16 (128 GB)',i:'phone',s:[['Flipkart',69999],['Amazon',71499],['Croma',72900]],was:79900},
+  {n:'Apple AirPods Pro (2nd gen)',i:'buds',s:[['Amazon',20990],['Flipkart',21499],['Reliance Digital',22900]],was:24900},
+  {n:'Samsung 55" Crystal 4K TV',i:'tv',s:[['Amazon',37990],['Flipkart',38490],['Croma',39990]],was:52900},
+  {n:'Samsung Galaxy Tab S9 FE (Wi-Fi)',i:'tab',s:[['Amazon',29999],['Flipkart',30499],['Croma',31999]],was:44999},
+  {n:'Noise ColorFit Pro 6 smartwatch',i:'watch',s:[['Amazon',4499],['Flipkart',4599],['Croma',4999]],was:6999},
+  {n:'HP 15s laptop, Ryzen 5, 16 GB',i:'laptop',s:[['Flipkart',45990],['Amazon',46990],['Vijay Sales',47490]],was:58000}
+];
+/*DEALS-END*/
+$('dealsNote').textContent=DEALS_CHECKED+'. Tap a deal to have the AI check live prices.';
+const cats=[['Smartphones','phone'],['Laptops','laptop'],['TVs','tv'],['Earbuds & headphones','buds'],['Smartwatches','watch'],['Tablets','tab'],['Cameras','cam'],['Gaming consoles','game'],['Speakers','spk'],['Monitors','mon'],['Air conditioners','ac'],['Refrigerators','fridge'],['Washing machines','wash']];
+$('catGrid').innerHTML=cats.map(([c,i])=>`<button type="button" class="cat" data-cat="${esc(c)}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${icon[i]}</svg><b>${esc(c)}</b></button>`).join('');
+$('catGrid').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)ask(`What is the best value ${b.dataset.cat.toLowerCase()} to buy right now in India, and where is it cheapest? Include EMI and card offers.`,false);};
+$('grid').innerHTML=deals.map((d,k)=>{const b=d.s[0];return `<div class="prod"><div class="pic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">${icon[d.i]}</svg></div><span class="tag">${Math.round((1-b[1]/d.was)*100)}% off</span><h3>${esc(d.n)}</h3><div><span class="price">${inr(b[1])}</span><span class="was">${inr(d.was)}</span></div><span class="note">Lowest at ${esc(b[0])}</span><button class="btn" data-k="${k}">Ask AI about this</button></div>`}).join('');
+
+/* ---------- chat ---------- */
+let msgs=[],watch=[],sample=null,tts=null,dict=null,busy=false,ctrl=null,lastVoice=false;
+try{watch=JSON.parse(localStorage.getItem('dm_watch')||'[]')}catch(e){}
+
+function render(){
+  $('log').innerHTML=msgs.map((m,k)=>{
+    if(m.r==='u')return `<div class="m u">${esc(m.t)}</div>`;
+    let h=`<div class="m a">${esc(m.t)}`;
+    if(m.deal)h+=dealHTML(m.deal);
+    if(m.src&&m.src.length)h+=`<div class="src">${m.src.filter(s=>/^https?:\/\//.test(s.url)).slice(0,5).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc((s.title||s.url).slice(0,40))}</a>`).join('')}</div>`;
+    if(tts&&m.t&&!m.wait)h+=`<button type="button" class="say" data-k="${k}">▶ Read aloud</button>`;
+    return h+'</div>';
+  }).join('');
+  $('log').scrollTop=$('log').scrollHeight;
+}
+function hello(){if(!msgs.length){msgs.push({r:'a',t:"Hi! Tell me what you want to buy and your budget. I'll find which store has it cheapest right now."});}render();}
+
+const SYS=`You are DealMind, an AI shopping assistant for ELECTRONICS in India: smartphones, laptops, tablets, TVs, earbuds and headphones, smartwatches, cameras, gaming consoles, speakers, monitors, PC parts, and home appliances (ACs, refrigerators, washing machines, microwaves). Prices in Indian rupees.
+If the shopper asks for something that is not electronics, set "reply" to a friendly line saying DealMind covers electronics only for now, and leave the other fields empty.
+If the shopper names a category or budget rather than one product (e.g. "best phone under 20000"), pick the single best-value product for them, price it, and name 2 alternatives in "reply".
+Search the web RIGHT NOW for current prices of what the shopper wants across stores such as Amazon.in, Flipkart, Croma, Reliance Digital, Vijay Sales, Myntra, Ajio, Tata CLiQ, JioMart and the brand's own store.
+Work out two things:
+1. cheapest: the store with the lowest listed price today.
+2. best: the best overall deal once bank card offers, exchange offers, coupons, free delivery, seller trust and warranty are counted. It may be the same store as cheapest.
+Return ONLY JSON in exactly this shape:
+{"reply":"one or two plain sentences summarising the answer",
+ "product":"exact model/variant you priced",
+ "cheapest":{"store":"","price":0,"url":"","asin":"","note":"e.g. seller or stock info"},
+ "best":{"store":"","price":0,"effective_price":0,"url":"","asin":"","why":"short reason, e.g. ₹3,000 off with HDFC card"},
+ "others":[{"store":"","price":0,"url":"","asin":""}],
+ "card_offers":[{"bank":"e.g. HDFC Bank","card":"e.g. credit card / debit card / EMI","store":"","discount":0,"final_price":0,"details":"e.g. ₹4,000 instant discount on credit card EMI, min spend ₹30,000"}],
+ "emi":[{"store":"","bank":"","months":0,"monthly":0,"no_cost":true,"details":"e.g. No Cost EMI on HDFC, ICICI, Axis credit cards"}],
+For card_offers, list the real bank and card offers currently shown on the stores (up to 6, best first). For emi, list the real EMI plans you found (no-cost EMI and standard EMI, e.g. 3, 6, 9, 12, 24 months), with the monthly amount in rupees. Only include offers you actually found; leave the arrays empty otherwise.
+For Amazon entries, "asin" is the 10-character Amazon product ID (the code after /dp/ in the listing link, e.g. B0CHWV5HTM). For other stores leave asin "".
+ "tip":"one short tip",
+ "checked":"when the prices were seen, e.g. today",
+ "history":[{"month":"Jan 2026","price":0}],
+ "lowest":{"month":"","price":0,"event":"e.g. Big Billion Days"},
+ "prediction":{"when":"e.g. October 2027 during Flipkart Big Billion Days / Amazon Great Indian Festival","expected_price":0,"confidence":"low|medium|high","reason":"short reason based on past sale patterns and launch cycles"},
+ "question":""}
+Rules: price numbers are plain integers in rupees, 0 if unknown. url must be the direct product listing page you found in search results on that store's own website (for example https://www.amazon.in/.../dp/XXXX or https://www.flipkart.com/.../p/itm...), not a search page, not a review or news site. If you did not find the real listing link, use "". Never invent a URL or a price. up to 4 "others".
+For price history, also search price-tracker sites (e.g. pricehistory.app, BuyHatke, Keepa, PriceBefore) and news of past sale prices. "history" lists the lowest price seen in each month over the last 12 months, oldest first, only for months you actually found data for (leave the array empty if none). "lowest" is the month with the lowest price in the last year. "prediction" is your best estimate of when it will next be cheapest, based on India's sale calendar (Republic Day sales in January, Amazon Prime Day in July, Independence Day sales in August, Big Billion Days and Great Indian Festival in Sept/Oct, Diwali, Black Friday, year-end sales) and the product's launch cycle (prices usually drop when a newer model launches). If the request is too vague to price, put one short question in "question", write it in "reply" too, and leave cheapest and best empty.`;
+
+const SEARCH={amazon:'https://www.amazon.in/s?k=',flipkart:'https://www.flipkart.com/search?q=',croma:'https://www.croma.com/searchB?q=',reliance:'https://www.reliancedigital.in/search?q=',myntra:'https://www.myntra.com/',ajio:'https://www.ajio.com/search/?text=',jiomart:'https://www.jiomart.com/search/'};
+// Is this a real product page (not a search/list page)?
+function isProduct(store,url){
+  if(!url||!/^https:\/\//.test(url))return false;
+  const s=(store||'').toLowerCase(),u=url.toLowerCase();
+  if(s.includes('amazon'))return /amazon\.in\/.*(\/dp\/|\/gp\/product\/)[a-z0-9]{10}/.test(u);
+  if(s.includes('flipkart'))return /flipkart\.com\/.*\/p\/itm/.test(u);
+  return !/[?&](q|k|text|query|search)=|\/search|\/s\?/.test(u);
+}
+function link(store,product,url,asin){
+  if(/amazon/i.test(store||'')&&/^[A-Z0-9]{10}$/.test(asin||''))return {u:'https://www.amazon.in/dp/'+asin,l:'Open on '+store};
+  if(isProduct(store,url))return {u:url,l:'Open on '+store};
+  const s=(store||'').toLowerCase(),k=Object.keys(SEARCH).find(k=>s.includes(k)),q=encodeURIComponent(product||'');
+  if(k)return {u:SEARCH[k]+(k==='myntra'?q.replace(/%20/g,'-'):q),l:'Search on '+store};
+  return {u:'https://www.google.com/search?q='+encodeURIComponent((store||'')+' '+(product||'')),l:'Find on '+(store||'web')};
+}
+
+function demoAnswer(q){
+  const w=q.toLowerCase();
+  const d=deals.find(d=>d.n.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2).some(x=>w.includes(x)));
+  if(!d)return {t:"Demo mode: live AI isn't available in this view, so I can only show sample deals. Try an iPhone, AirPods, a TV, a tablet, a smartwatch or a laptop."};
+  const s=d.s.map(([store,price])=>({store,price}));
+  return {t:'Demo answer with sample prices, not live data.',deal:{demo:1,product:d.n,cheapest:s[0],best:{...s[0],why:'Lowest price in this sample'},others:s.slice(1),checked:'sample data'}};
+}
+function dealHTML(d){
+  const row=(lab,o,extra,cls)=>{if(!o||!o.store)return '';const L=link(o.store,d.product,o.url,o.asin);if(d.finding&&!/^Open/.test(L.l))L.l='Finding exact page… '+L.l.replace(/^\w+ on /,'');
+    return `<div class="${cls}"><div class="dl"><small>${lab}</small><b>${esc(o.store)}</b>${o.price?`<span class="pp">${inr(o.price)}</span>`:''}${extra?`<em>${esc(extra)}</em>`:''}</div><a class="go" href="${esc(L.u)}">${esc(L.l)} ↗</a></div>`;};
+  let h='<div class="deal">';
+  if(d.product)h+=`<div class="pn">${esc(d.product)}</div>`;
+  h+=row('Cheapest',d.cheapest,d.cheapest&&d.cheapest.note,'dr cheap');
+  const b=d.best;if(b&&b.store)h+=row('Best deal',b,(b.effective_price&&b.effective_price!==b.price?'Effectively '+inr(b.effective_price)+'. ':'')+(b.why||''),'dr best');
+  (d.others||[]).slice(0,4).forEach(o=>{h+=row('Also',o,'','dr');});
+  const hs=(d.history||[]).filter(x=>x&&x.month&&+x.price>0).slice(-12);
+  if(hs.length>1){const mx=Math.max(...hs.map(x=>+x.price)),mn=Math.min(...hs.map(x=>+x.price));
+    h+=`<div class="hist"><small>Price over the last year</small><div class="bars">${hs.map(x=>`<div class="bar${+x.price===mn?' lo':''}" title="${esc(x.month)}: ${inr(x.price)}"><span style="height:${Math.max(12,Math.round(+x.price/mx*100))}%"></span><i>${esc(String(x.month).slice(0,3))}</i></div>`).join('')}</div></div>`;}
+  const lo=d.lowest;if(lo&&lo.month)h+=`<div class="dr lowr"><div class="dl"><small>Lowest in the last year</small><b>${esc(lo.month)}</b>${+lo.price?`<span class="pp">${inr(lo.price)}</span>`:''}${lo.event?`<em>${esc(lo.event)}</em>`:''}</div></div>`;
+  const p=d.prediction;if(p&&p.when)h+=`<div class="dr pred"><div class="dl"><small>AI prediction: next lowest price</small><b>${esc(p.when)}</b>${+p.expected_price?`<span class="pp">about ${inr(p.expected_price)}</span>`:''}<em>${esc((p.confidence?'Confidence: '+p.confidence+'. ':'')+(p.reason||''))}</em></div></div>`;
+  const co=(d.card_offers||[]).filter(c=>c&&c.bank).slice(0,6);
+  if(co.length)h+=`<div class="box"><small>Credit &amp; debit card offers</small>${co.map(c=>`<div class="ln"><span><b>${esc(c.bank)}</b>${c.card?' · '+esc(c.card):''}${c.store?' · '+esc(c.store):''}<br><em>${esc(c.details||'')}</em></span><span class="r">${+c.discount?`<b class="hot">−${inr(c.discount)}</b>`:''}${+c.final_price?`<br>${inr(c.final_price)}`:''}</span></div>`).join('')}</div>`;
+  const em=(d.emi||[]).filter(e=>e&&+e.months>0&&+e.monthly>0).slice(0,8);
+  if(em.length)h+=`<div class="box"><small>EMI plans found on stores</small>${em.map(e=>`<div class="ln"><span><b>${+e.months} months</b>${e.no_cost?' <i class="nc">No Cost</i>':''}${e.store?' · '+esc(e.store):''}${e.bank?' · '+esc(e.bank):''}${e.details?`<br><em>${esc(e.details)}</em>`:''}</span><span class="r"><b>${inr(e.monthly)}</b>/mo</span></div>`).join('')}</div>`;
+  const P=+((d.best&&(d.best.effective_price||d.best.price))||(d.cheapest&&d.cheapest.price)||0);
+  if(P>0){const t=d.ten||12,r=0.16/12,std=Math.round(P*r*(1+r)**t/((1+r)**t-1));
+    h+=`<div class="box calc"><small>EMI calculator on ${inr(P)}</small><div class="tens">${[3,6,9,12,18,24].map(n=>`<button type="button" class="ten${n===t?' on':''}" data-ten="${n}">${n} mo</button>`).join('')}</div><div class="ln"><span>No Cost EMI</span><span class="r"><b>${inr(Math.round(P/t))}</b>/mo</span></div><div class="ln"><span>Regular EMI at about 16% a year<br><em>Total about ${inr(std*t)}</em></span><span class="r"><b>${inr(std)}</b>/mo</span></div><div class="ck">Estimate. Your bank's rate and processing fee may differ.</div></div>`;}
+  if(d.tip)h+=`<div class="tip">Tip: ${esc(d.tip)}</div>`;
+  if(d.checked)h+=`<div class="ck">Prices checked: ${esc(d.checked)}. Confirm the final price on the store before you buy.${p&&p.when?' The prediction is an AI estimate from past sales, not a guarantee.':''}</div>`;
+  return h+'</div>';
+}
+function speech(a){const d=a.deal;if(!d||!d.cheapest||!d.cheapest.store)return a.t;
+  let s=`${a.t} Cheapest is ${d.cheapest.store}${d.cheapest.price?' at '+inr(d.cheapest.price):''}.`;
+  if(d.best&&d.best.store)s+=` Best deal is ${d.best.store}${d.best.why?', '+d.best.why:''}.`;
+  if(d.lowest&&d.lowest.month)s+=` It was lowest in ${d.lowest.month}${+d.lowest.price?' at '+inr(d.lowest.price):''}.`;
+  if(d.prediction&&d.prediction.when)s+=` I expect the next lowest price around ${d.prediction.when}.`;return s;}
+
+async function ask(q,voice){
+  q=q.trim();if(!q||busy)return;
+  openChat();
+  msgs.push({r:'u',t:q});const a={r:'a',t:'Searching live prices across stores… this takes a few seconds.',wait:1};msgs.push(a);render();
+  busy=true;$('orb').classList.add('busy');$('status').textContent='Checking Amazon, Flipkart, Croma…';
+  try{
+    if(!sample)throw {code:'none'};
+    const hist=msgs.slice(0,-1).slice(-8).map(m=>(m.r==='u'?'Shopper: ':'DealMind: ')+m.t+(m.deal&&m.deal.product?' ['+m.deal.product+']':'')).join('\n');
+    const lim=await sample.limits().catch(()=>({}));
+    ctrl=new AbortController();
+    const v=await sample.json(`${SYS}\n\nConversation so far:\n${hist}\n\nAnswer the shopper's last message.`,{webSearch:!!lim.webSearch,cache:false,signal:ctrl.signal});
+    if(!v||typeof v!=='object')throw {code:'bad'};
+    a.t=String(v.reply||v.question||'Here is what I found.');
+    [v.cheapest,v.best,...(Array.isArray(v.others)?v.others:[])].forEach(o=>{if(o&&o.url&&/amazon/i.test(o.store||'')){const m=/\/dp\/([A-Z0-9]{10})/i.exec(o.url);if(m)o.asin=m[1].toUpperCase();}});
+    if(v.cheapest&&v.cheapest.store)a.deal={product:v.product,cheapest:v.cheapest,best:v.best,others:Array.isArray(v.others)?v.others:[],tip:v.tip,checked:v.checked||'just now',history:Array.isArray(v.history)?v.history:[],lowest:v.lowest,prediction:v.prediction,card_offers:Array.isArray(v.card_offers)?v.card_offers:[],emi:Array.isArray(v.emi)?v.emi:[]};
+    if(!lim.webSearch)a.t+='\n(Live web search is not available in this view, so these prices come from memory and may be out of date.)';
+  }catch(e){
+    if(e&&e.code==='rate_limited')a.t='Too many questions at once. Please wait a moment and try again.';
+    else Object.assign(a,demoAnswer(q));
+  }
+  delete a.wait;busy=false;$('orb').classList.remove('busy');$('status').textContent='Ask me where to buy anything cheapest';
+  render();save();
+  if(a.deal&&sample&&!a.deal.demo)fixLinks(a.deal);
+  if(tts&&(voice||$('autoVoice').checked))speak(speech(a));
+}
+// Second pass: find the exact listing page for any store whose link is missing or is a search page
+async function fixLinks(d){
+  const rows=[d.cheapest,d.best,...(d.others||[])].filter(o=>o&&o.store&&!(/amazon/i.test(o.store)&&/^[A-Z0-9]{10}$/.test(o.asin||''))&&!isProduct(o.store,o.url));
+  if(!rows.length)return;
+  const stores=[...new Set(rows.map(o=>o.store))];
+  d.finding=1;render();
+  try{
+    const lim=await sample.limits().catch(()=>({}));
+    const v=await sample.json(`Search the web and find the exact product listing page for "${d.product}" on each of these Indian stores: ${stores.join(', ')}.
+The link must be the single product page for that exact model on the store's own website, where the shopper can see the price and click Buy. Not a search results page, not a category page, not a review or news article.
+Amazon links look like https://www.amazon.in/<name>/dp/<ASIN>. Flipkart links look like https://www.flipkart.com/<name>/p/itm<id>?pid=<id>.
+Return ONLY JSON: {"links":[{"store":"","url":"","asin":""}]}. asin = 10-character Amazon product ID for Amazon, else "". If you cannot find a real link for a store, use "" for url. Never make up a link.`,{webSearch:!!lim.webSearch,cache:false});
+    (v&&Array.isArray(v.links)?v.links:[]).forEach(f=>{
+      rows.filter(o=>String(o.store).toLowerCase()===String(f.store||'').toLowerCase()).forEach(o=>{
+        if(/^[A-Z0-9]{10}$/.test(f.asin||''))o.asin=f.asin;
+        if(isProduct(o.store,f.url))o.url=f.url;
+        const m=/\/dp\/([A-Z0-9]{10})/i.exec(f.url||'');if(m&&/amazon/i.test(o.store))o.asin=m[1].toUpperCase();
+      });
+    });
+  }catch(e){}
+  delete d.finding;render();save();
+}
+function speak(t){tts.speak(t.slice(0,1900)).catch(()=>{});}
+
+function openChat(){$('chat').classList.add('open');}
+$('fab').onclick=()=>{openChat();$('chatQ').focus();};
+fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;$('navLogin').textContent='Hi, '+d.user.name.split(' ')[0];$('navLogin').href='/account';$('navLogin').classList.add('in');$('navSign').textContent='My account';$('navSign').href='/account';$('navSign').classList.add('in');}).catch(()=>{});
+$('closeChat').onclick=()=>$('chat').classList.remove('open');
+$('heroForm').onsubmit=e=>{e.preventDefault();const q=$('heroQ').value;$('heroQ').value='';ask(q,false);};
+$('chatForm').onsubmit=e=>{e.preventDefault();const q=$('chatQ').value;$('chatQ').value='';ask(q,false);};
+$('chips').onclick=e=>{if(e.target.matches('.chip'))ask(e.target.textContent,false);};
+$('grid').onclick=e=>{const b=e.target.closest('[data-k]');if(b)ask('Where is the cheapest price right now for '+deals[b.dataset.k].n+'?',false);};
+$('log').onclick=e=>{
+  const tb=e.target.closest('[data-ten]');
+  if(tb){const k=[...$('log').children].indexOf(tb.closest('.m'));const m=msgs[k];if(m&&m.deal){m.deal.ten=+tb.dataset.ten;const st=$('log').scrollTop;render();$('log').scrollTop=st;save();}return;}
+  const b=e.target.closest('.say');if(b&&tts)speak(speech(msgs[b.dataset.k]));};
+
+/* ---------- voice input ---------- */
+let target=null,heard='';
+function micClick(input){
+  if(!dict)return;
+  if(target){dict.stop().catch(()=>{});return;}
+  target=input;heard='';
+  dict.start().catch(err=>{target=null;setMic(false);if(err&&err.code==='not_granted'){$('heroMic').hidden=$('chatMic').hidden=true;}});
+}
+function setMic(on){$('heroMic').classList.toggle('on',on&&target===$('heroQ'));$('chatMic').classList.toggle('on',on&&target===$('chatQ'));$('wave').classList.toggle('on',on);if(on)openChat();}
+$('heroMic').onclick=()=>micClick($('heroQ'));
+$('chatMic').onclick=()=>micClick($('chatQ'));
+
+/* ---------- watchlist ---------- */
+function drawWatch(){
+  $('wl').innerHTML=watch.length?watch.map((w,k)=>`<li><span>${esc(w.n)}<br><small>Target ${inr(w.p)}</small></span><button type="button" data-c="${k}">Check now</button><button type="button" data-x="${k}" aria-label="Remove">Remove</button></li>`).join(''):'<li><span class="note">Nothing watched yet. Add a product to start.</span></li>';
+}
+$('watchForm').onsubmit=e=>{e.preventDefault();watch.unshift({n:$('watchName').value.trim(),p:+$('watchPrice').value});$('watchName').value=$('watchPrice').value='';save();drawWatch();};
+$('wl').onclick=e=>{const c=e.target.dataset.c,x=e.target.dataset.x;
+  if(c!=null)ask(`Is ${watch[c].n} available for ${inr(watch[c].p)} or less right now? Where is it cheapest?`,false);
+  if(x!=null){watch.splice(x,1);save();drawWatch();}};
+
+$('joinForm').onsubmit=e=>{e.preventDefault();location.href='/signup';};
+
+function save(){try{localStorage.setItem('dm_watch',JSON.stringify(watch))}catch(e){}}
+
+/* ---------- state across reloads ---------- */
+function start(d){
+  if(d&&d.msgs){msgs=d.msgs.filter(m=>!m.wait);msgs.forEach(m=>{if(m.deal)delete m.deal.finding;});}
+  if(d&&d.q)$('chatQ').value=d.q;
+  hello();drawWatch();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({msgs:msgs.filter(m=>!m.wait),q:$('chatQ').value}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+/* ---------- capabilities ---------- */
+const use=window.claude?.use;
+if(use){
+  use('sample').then(s=>{sample=s;}).catch(()=>{});
+  use('tts').then(t=>{if(!t)return;tts=t;$('voiceTog').hidden=false;render();
+    t.onState?.(({state})=>{$('status').textContent=state==='speaking'?'Speaking…':'Ask me where to buy anything cheapest';});}).catch(()=>{});
+  use('dictation').then(d=>{if(!d)return;dict=d;$('heroMic').hidden=$('chatMic').hidden=false;
+    d.onPartial(({text})=>{if(target)target.value=(heard+' '+text).trim();});
+    d.onFinal(({text})=>{heard=(heard+' '+text).trim();if(target)target.value=heard;});
+    d.onState(({state})=>{
+      if(state==='listening'){setMic(true);return;}
+      const t=target;setMic(false);target=null;
+      if(t&&heard){t.value='';ask(heard,true);}heard='';
+    });
+  }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>

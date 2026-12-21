@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up · DealMind AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="/"><span class="dot"></span>DealMind</a>
+  <div>
+    <h2>Your AI shopper for every electronics deal</h2>
+    <p>Create a free account to save price alerts and get the best deals first.</p>
+    <ul><li>Cheapest store and best deal in seconds</li><li>Card offers and EMI per month</li><li>Price-drop alerts on your watchlist</li></ul>
+  </div>
+  <small style="color:#7fa7b5">Owner: Mohammed Sajid</small>
+</aside>
+<main>
+  <form id="f" novalidate>
+    <h1>Create your account</h1>
+    <p class="sub">It takes less than a minute.</p>
+    <label>Full name<input id="name" autocomplete="name" required></label>
+    <label>Email<input id="email" type="email" autocomplete="email" required></label>
+    <label><span class="lt">Phone <span class="hint">(optional)</span></span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"></label>
+    <label><span class="lt">Password <span class="hint">At least 8 characters</span></span>
+      <span class="pw"><input id="password" type="password" autocomplete="new-password" required minlength="8"><button type="button" data-t="password">Show</button></span></label>
+    <label>Confirm password
+      <span class="pw"><input id="confirm" type="password" autocomplete="new-password" required><button type="button" data-t="confirm">Show</button></span></label>
+    <button class="btn" id="go">Sign up free</button>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <p class="alt">Already have an account? <a href="/login">Log in</a></p>
+  </form>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'err');};
+document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';});
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const body={name:$('name').value.trim(),email:$('email').value.trim(),phone:$('phone').value.trim(),password:$('password').value};
+  if(body.name.length<2)return msg('Please enter your name.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email))return msg('Please enter a valid email.');
+  if(body.password.length<8)return msg('Password must be at least 8 characters.');
+  if(body.password!==$('confirm').value)return msg('The two passwords do not match.');
+  $('go').disabled=true;msg('Creating your account…',true);
+  try{
+    const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||'Sign up failed.');
+    msg('Account created! Taking you to your account…',true);
+    setTimeout(()=>location.href='/account',700);
+  }catch(err){msg(err.message);$('go').disabled=false;}
+};
+}
+</script>
+</body>
+</html>

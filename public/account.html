@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account · DealMind AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/auth.css">
+<style>
+body{display:block}
+.top{background:var(--deep);color:#e6f4f9;padding:20px clamp(20px,5vw,48px);display:flex;align-items:center;gap:16px}
+.top .brand{margin-right:auto}
+.top a.link{color:#cfe7ef;text-decoration:none}
+.wrap{max-width:900px;margin:0 auto;padding:40px 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.card small{color:var(--soft);display:block;font-size:13px}.card b{font-size:17px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn.ghost{background:var(--ice);color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><span class="dot"></span>DealMind</a><a class="link" href="/">Find deals</a></header>
+<div class="wrap">
+  <h1 id="hi">Loading your account…</h1>
+  <div class="card" id="card" hidden>
+    <div><small>Name</small><b id="n"></b></div>
+    <div><small>Email</small><b id="e"></b></div>
+    <div><small>Phone</small><b id="p"></b></div>
+    <div><small>Member since</small><b id="c"></b></div>
+    <div><small>Last login</small><b id="l"></b></div>
+  </div>
+  <div class="row"><a class="btn" href="/" style="text-decoration:none">Ask the AI for a deal</a><button class="btn ghost" id="out">Log out</button></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const fmt=s=>s?new Date(s).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
+fetch('/api/me').then(r=>r.ok?r.json():Promise.reject()).then(({user})=>{
+  $('hi').textContent='Hi, '+user.name.split(' ')[0];
+  $('n').textContent=user.name;$('e').textContent=user.email;$('p').textContent=user.phone||'—';
+  $('c').textContent=fmt(user.created_at);$('l').textContent=fmt(user.last_login_at);$('card').hidden=false;
+}).catch(()=>{location.href='/login';});
+$('out').onclick=async()=>{await fetch('/api/logout',{method:'POST'}).catch(()=>{});location.href='/login';};
+}
+</script>
+</body>
+</html>

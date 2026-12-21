@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · DealMind AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="/"><span class="dot"></span>DealMind</a>
+  <div>
+    <h2>Welcome back</h2>
+    <p>Log in to see your price alerts and pick up where you left off.</p>
+    <ul><li>Your watchlist, saved</li><li>Live prices from Amazon, Flipkart, Croma and more</li><li>EMI and card offers on every deal</li></ul>
+  </div>
+  <small style="color:#7fa7b5">Owner: Mohammed Sajid</small>
+</aside>
+<main>
+  <form id="f" novalidate>
+    <h1>Log in</h1>
+    <p class="sub">Good to see you again.</p>
+    <label>Email<input id="email" type="email" autocomplete="email" required></label>
+    <label>Password
+      <span class="pw"><input id="password" type="password" autocomplete="current-password" required><button type="button" data-t="password">Show</button></span></label>
+    <button class="btn" id="go">Log in</button>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <p class="alt">New to DealMind? <a href="/signup">Create an account</a></p>
+  </form>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'err');};
+document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';});
+fetch('/api/me').then(r=>{if(r.ok)location.href='/account';}).catch(()=>{});
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const body={email:$('email').value.trim(),password:$('password').value};
+  if(!body.email||!body.password)return msg('Enter your email and password.');
+  $('go').disabled=true;msg('Logging in…',true);
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||'Login failed.');
+    location.href='/account';
+  }catch(err){msg(err.message);$('go').disabled=false;}
+};
+}
+</script>
+</body>
+</html>
