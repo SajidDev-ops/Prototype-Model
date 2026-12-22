@@ -133,11 +133,12 @@ api.post('/login', authLimiter, async (req, res) => {
 });
 
 // ---------- Who am I / log out ----------
-api.get('/me', requireUser, async (req, res) => {
+// Visitors who are not logged in get { user: null } (not an error, so browsers don't log one on every page).
+api.get('/me', (req, res, next) => optionalUser(req, res, next), async (req, res) => {
+  if (!req.uid) return res.json({ user: null });
   const [rows] = await db.execute(
     'SELECT name, email, phone, created_at, last_login_at FROM users WHERE id = ?', [req.uid]);
-  if (!rows[0]) return res.status(401).json({ error: 'Not logged in' });
-  res.json({ user: rows[0] });
+  res.json({ user: rows[0] || null });
 });
 
 api.post('/logout', async (req, res) => {
@@ -339,7 +340,22 @@ app.use('/.netlify/functions/api', whenReady, api);
 app.use('/api', (err, req, res, next) => { console.error('api error:', err.message); res.status(500).json({ error: 'Something went wrong. Please try again.' }); });
 
 // ---------- Website pages ----------
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+// Sitemap for Google: home, deals (each category) and every tracked product page.
+app.get('/sitemap.xml', async (req, res) => {
+  const base = 'https://' + (req.get('host') || 'trydealmind.store').replace(/[^a-z0-9.:-]/gi, '');
+  const urls = [base + '/', base + '/deals', ...trackerApi.CATEGORIES.map(c => base + '/deals?category=' + encodeURIComponent(c))];
+  try {
+    await ready();
+    const [rows] = await db.query('SELECT id, last_checked_at FROM products WHERE last_checked_at > NOW() - INTERVAL 30 DAY ORDER BY id LIMIT 5000');
+    rows.forEach(r => urls.push(base + '/product?id=' + r.id));
+  } catch {}
+  const esc = u => u.replace(/&/g, '&amp;');
+  res.type('application/xml').set('cache-control', 'public, max-age=3600').send(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + urls.map(u => `  <url><loc>${esc(u)}</loc></url>`).join('\n') + '\n</urlset>\n');
+});
+app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '1h' }));
 
 // Create the tables on first start, so no manual SQL step is needed.
 async function setupTables() {

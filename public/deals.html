@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electronics price drops today · DealMind</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Today's biggest price drops on phones, laptops, TVs, earbuds, smartwatches and appliances across Amazon, Flipkart, Croma and more, checked every day by DealMind.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050811">
+<link rel="canonical" href="https://trydealmind.store/deals">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="/site.css">
 <style>
 .hero{background:linear-gradient(160deg,rgba(95,227,255,.12),rgba(255,46,126,.1)),rgba(10,20,36,.6);border-bottom:1px solid var(--line);color:#e6f4f9;padding:44px 0 34px}
@@ -47,7 +54,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>n==null?'—':'₹'+Number(n).toLocaleString('en-IN');
 let cat=new URLSearchParams(location.search).get('category')||'',cats=[];
-fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(d){$('navAcc').textContent='My account';$('navAcc').href='/account';}}).catch(()=>{});
+fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.user){$('navAcc').textContent='My account';$('navAcc').href='/account';}}).catch(()=>{});
 
 function drawCats(){
   $('cats').innerHTML=['',...cats].map(c=>`<button type="button" role="tab" aria-selected="${c===cat}" class="${c===cat?'on':''}" data-c="${esc(c)}">${esc(c||'All electronics')}</button>`).join('');

@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My account · DealMind AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Your DealMind account and price alerts.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050811">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="/auth.css">
 <style>
 body{display:block}
@@ -48,7 +55,7 @@ h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px;margin:36px 0
 {
 const $=i=>document.getElementById(i);
 const fmt=s=>s?new Date(s).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
-fetch('/api/me').then(r=>r.ok?r.json():Promise.reject()).then(({user})=>{
+fetch('/api/me').then(r=>r.ok?r.json():Promise.reject()).then(({user})=>{if(!user)return Promise.reject();
   $('hi').textContent='Hi, '+user.name.split(' ')[0];
   $('n').textContent=user.name;$('e').textContent=user.email;$('p').textContent=user.phone||'—';
   $('c').textContent=fmt(user.created_at);$('l').textContent=fmt(user.last_login_at);$('card').hidden=false;

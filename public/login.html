@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · DealMind AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Log in to DealMind to see your price alerts.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050811">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="/auth.css">
 </head>
 <body>
@@ -34,7 +41,7 @@
 const NEXT=(n=>/^\/[^\/]/.test(n||'')?n:'/account')(new URLSearchParams(location.search).get('next'));
 const $=i=>document.getElementById(i),msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'err');};
 document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';});
-fetch('/api/me').then(r=>{if(r.ok)location.href=NEXT;}).catch(()=>{});
+fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.user)location.href=NEXT;}).catch(()=>{});
 $('f').onsubmit=async e=>{
   e.preventDefault();
   const body={email:$('email').value.trim(),password:$('password').value};

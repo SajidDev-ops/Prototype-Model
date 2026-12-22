@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Price history · DealMind</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="See this product's price history, compare prices across Indian stores and find out the best time to buy with DealMind.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050811">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="/site.css">
 <style>
 main{padding:22px 0 80px}
@@ -69,7 +75,7 @@ const when=s=>{try{const d=new Date(s);return d.toLocaleString('en-IN',{dateStyl
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
 let data=null,me=null;
 
-fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(d){me=d.user;$('navAcc').textContent='My account';$('navAcc').href='/account';if(data)render();}}).catch(()=>{});
+fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.user){me=d.user;$('navAcc').textContent='My account';$('navAcc').href='/account';if(data)render();}}).catch(()=>{});
 
 function state(html){$('view').innerHTML=`<div class="state">${html}</div>`;}
 async function lookup(q){

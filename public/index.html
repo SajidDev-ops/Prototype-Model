@@ -3,10 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DealMind AI</title>
+<title>DealMind – Electronics price tracker &amp; price history for India</title>
+<meta name="description" content="Track electronics prices in India. Paste an Amazon or Flipkart link or type a gadget to see price history, compare stores and get price-drop alerts. Phones, laptops, TVs and more.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050811">
+<link rel="canonical" href="https://trydealmind.store/">
+<meta property="og:title" content="DealMind – Electronics price tracker for India">
+<meta property="og:description" content="Price history, store comparison and price-drop alerts for phones, laptops, TVs and more.">
+<meta property="og:url" content="https://trydealmind.store/">
+<meta property="og:type" content="website">
 <meta name="claude:search" content="A futuristic dark-neon electronics price tracker and AI shopping assistant for India, like BuyHatke for gadgets: paste a product link or search, see price history, compare stores and get price-drop alerts. Visitors type or speak a question in a big ask bar or a docked side chatbot, and the AI compares store prices, names the best deal and can read its answer aloud. Includes how-it-works steps, sample picked deals, a price-drop watchlist and a sign-up banner. Like a deal finder, price comparison site or shopping chatbot landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#050811;--ice:rgba(95,227,255,.08);--ink:#eaf6ff;--soft:#8ea7bb;--card:rgba(255,255,255,.035);--line:rgba(120,210,255,.14);--hot:#ff2e7e;--deep:#0a1424;--glow:#5fe3ff;--lime:#b6ff5c}
 *{box-sizing:border-box;min-width:0}
@@ -490,7 +500,7 @@ async function askServer(body){
 
 function openChat(){$('chat').classList.add('open');}
 $('fab').onclick=()=>{openChat();$('chatQ').focus();};
-fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;$('navLogin').textContent='Hi, '+d.user.name.split(' ')[0];$('navLogin').href='/account';$('navLogin').classList.add('in');$('navSign').textContent='My account';$('navSign').href='/account';$('navSign').classList.add('in');}).catch(()=>{});
+fetch('/api/me').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.user)return;$('navLogin').textContent='Hi, '+d.user.name.split(' ')[0];$('navLogin').href='/account';$('navLogin').classList.add('in');$('navSign').textContent='My account';$('navSign').href='/account';$('navSign').classList.add('in');}).catch(()=>{});
 $('closeChat').onclick=()=>$('chat').classList.remove('open');
 let heroMode='price';
 document.querySelectorAll('.tab[data-mode]').forEach(t=>t.onclick=()=>{heroMode=t.dataset.mode;document.querySelectorAll('.tab[data-mode]').forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-selected',x===t)});
