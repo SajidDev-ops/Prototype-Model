@@ -4,7 +4,7 @@ const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const mysql = require('mysql2/promise');
@@ -56,7 +56,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Visitor IP: Netlify puts it in a header, elsewhere Express finds it.
 const clientIp = req => req.get('x-nf-client-connection-ip') || req.ip || (req.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false,
-  keyGenerator: clientIp, validate: false,
+  keyGenerator: req => ipKeyGenerator(clientIp(req)), validate: false,
   message: { error: 'Too many attempts. Please wait 15 minutes and try again.' } });
 
 function logEvent(userId, email, event, req) {
@@ -169,7 +169,7 @@ const optionalUser = (req, res, next) => {
 const askLimiter = rateLimit({
   windowMs: 24 * 60 * 60 * 1000, standardHeaders: true, legacyHeaders: false, validate: false,
   limit: req => (req.uid ? +(env.AI_DAILY_LIMIT_MEMBER || 50) : +(env.AI_DAILY_LIMIT_GUEST || 5)),
-  keyGenerator: req => (req.uid ? 'u:' + req.uid : 'ip:' + clientIp(req)),
+  keyGenerator: req => (req.uid ? 'u:' + req.uid : 'ip:' + ipKeyGenerator(clientIp(req))),
   handler: (req, res) => res.status(429).json({ code: 'limit', loggedIn: !!req.uid,
     error: req.uid ? "You've used today's AI questions. Please come back tomorrow."
                    : "You've used today's free AI questions. Sign up free to get 50 a day." })
