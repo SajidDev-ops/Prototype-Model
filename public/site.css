@@ -14,7 +14,7 @@ nav.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
 nav.top .links{display:flex;gap:18px;margin-left:auto;align-items:center}
 nav.top .links a{text-decoration:none;font-weight:600;white-space:nowrap}
 .btn{border:0;border-radius:999px;padding:12px 22px;min-height:46px;font-weight:600;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.btn.hot{background:var(--hot);color:#fff}.btn.ghost{background:var(--ice);color:var(--ink)}
+.btn.hot{background:var(--hot);color:#16000a;font-weight:700}.btn.ghost{background:var(--ice);color:var(--ink)}
 .btn:disabled{opacity:.6;cursor:wait}
 .find{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;max-width:760px}
 .find input{flex:1;border:0;background:none;color:var(--ink);padding:10px 14px;outline:none}
@@ -26,7 +26,7 @@ html{background:#050811}
 body{min-height:100vh;background-attachment:fixed;background-color:var(--bg);background-image:radial-gradient(1100px 520px at 10% -10%,rgba(95,227,255,.14),transparent 60%),radial-gradient(900px 480px at 100% 0%,rgba(255,46,126,.12),transparent 60%)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(120,210,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,210,255,.05) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
 .card,.stat,.row,.deal{backdrop-filter:blur(10px)}
-.btn.hot{background:linear-gradient(90deg,var(--hot),#ff6a3d);box-shadow:0 10px 30px rgba(255,46,126,.3)}
+.btn.hot{color:#16000a;font-weight:700;background:linear-gradient(90deg,var(--hot),#ff6a3d);box-shadow:0 10px 30px rgba(255,46,126,.3)}
 h1{background:linear-gradient(100deg,#fff 30%,#bfe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .row:hover,.deal:hover{border-color:rgba(95,227,255,.45);box-shadow:0 18px 50px rgba(95,227,255,.1)}
 .find{background:rgba(255,255,255,.05);border-color:rgba(95,227,255,.35)}

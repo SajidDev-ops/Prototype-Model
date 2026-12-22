@@ -18,7 +18,7 @@ html{background:#050811}
 body{min-height:100vh;background-attachment:fixed;background-color:var(--bg);background-image:radial-gradient(1100px 520px at 10% -10%,rgba(95,227,255,.14),transparent 60%),radial-gradient(900px 480px at 100% 0%,rgba(255,46,126,.12),transparent 60%)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(120,210,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,210,255,.05) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
 .card,.stat,.row,.deal{backdrop-filter:blur(10px)}
-.btn.hot{background:linear-gradient(90deg,var(--hot),#ff6a3d);box-shadow:0 10px 30px rgba(255,46,126,.3)}
+.btn.hot{color:#16000a;font-weight:700;background:linear-gradient(90deg,var(--hot),#ff6a3d);box-shadow:0 10px 30px rgba(255,46,126,.3)}
 .acc h1,main h1,.wrap h1{background:linear-gradient(100deg,#fff 30%,#bfe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 form{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
@@ -30,7 +30,7 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);background:rgba(2
 input:focus{outline:none;border-color:var(--hot);box-shadow:0 0 0 3px rgba(255,46,126,.2)}
 .pw{position:relative}.pw input{width:100%;padding-right:70px}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--soft);font-weight:600;min-height:44px;padding:0 10px;cursor:pointer}
-.btn{border:0;border-radius:999px;padding:14px 22px;min-height:50px;font:600 16px Inter,sans-serif;background:var(--hot);color:#fff;cursor:pointer}
+.btn{border:0;border-radius:999px;padding:14px 22px;min-height:50px;font:600 16px Inter,sans-serif;background:var(--hot);color:#16000a;cursor:pointer}
 .btn:disabled{opacity:.6;cursor:wait}
 .msg{min-height:1.4em;font-size:14px;margin:0}.msg.err{color:var(--hot)}.msg.ok{color:#0a8f5b}
 .alt{text-align:center;color:var(--soft);font-size:15px}.alt a{color:var(--hot);font-weight:600}

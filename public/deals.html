@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://trydealmind.store/deals">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=optional"></noscript>
 <link rel="stylesheet" href="/site.css">
 <style>
 .hero{background:linear-gradient(160deg,rgba(95,227,255,.12),rgba(255,46,126,.1)),rgba(10,20,36,.6);border-bottom:1px solid var(--line);color:#e6f4f9;padding:44px 0 34px}
@@ -25,9 +25,9 @@
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:18px 0 60px}
 .deal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;text-decoration:none}
 .deal:hover{border-color:var(--hot)}
-.deal .tag{align-self:flex-start;background:var(--hot);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.deal .tag{align-self:flex-start;background:var(--hot);color:#16000a;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
 .deal .cat{font-size:12px;color:var(--soft);font-weight:600}
-.deal h3{font-family:Inter,sans-serif;font-size:16px;font-weight:600;line-height:1.35}
+.deal h2{font-family:Inter,sans-serif;font-size:16px;font-weight:600;line-height:1.35}
 .deal b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px}
 .deal s{color:var(--soft);font-size:14px;margin-left:6px}
 .low{color:var(--good);font-size:13px;font-weight:600}
@@ -68,7 +68,7 @@ async function load(){
       <a class="deal" href="/product?id=${+x.id}">
         ${x.drop>0?`<span class="tag">${+x.drop}% ${x.basis==='usual'?'below usual':'off MRP'}</span>`:'<span class="tag" style="opacity:.6">Tracking</span>'}
         <span class="cat">${esc(x.category||'')}</span>
-        <h3>${esc(x.name)}</h3>
+        <h2>${esc(x.name)}</h2>
         <div><b>${inr(x.current)}</b>${!(x.drop>0)?'':x.basis==='usual'?`<s>${inr(x.average)}</s>`:x.mrp?`<s>${inr(x.mrp)}</s>`:''}</div>
         <span class="note">Best at ${esc(x.store)}</span>
         ${x.at_lowest?'<span class="low">Lowest price we have tracked</span>':''}
