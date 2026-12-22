@@ -47,6 +47,16 @@ function searchUrl(store, name) {
   const k = Object.keys(STORE_SEARCH).find(x => String(store).toLowerCase().includes(x));
   return k ? STORE_SEARCH[k] + encodeURIComponent(name) : 'https://www.google.com/search?q=' + encodeURIComponent(store + ' ' + name);
 }
+// Only real shops count as stores. Price-comparison and review sites (Smartprix, BuyHatke, 91mobiles...) are not shops.
+const NOT_A_STORE = /smartprix|price ?history|pricehistory|buyhatke|91mobiles|keepa|pricebefore|mysmartprice|gadgets ?360|pricee|pricebaba|gsmarena|google|compare|comparison|bajaj finserv|cashify|desidime|honey|camelcamel/i;
+const STORE_NAMES = [[/amazon/i, 'Amazon'], [/flipkart/i, 'Flipkart'], [/croma/i, 'Croma'], [/reliance/i, 'Reliance Digital'],
+  [/vijay/i, 'Vijay Sales'], [/tata ?cliq/i, 'Tata CLiQ'], [/jiomart/i, 'JioMart'], [/apple/i, 'Apple Store'], [/samsung/i, 'Samsung Shop']];
+function normStore(name) {
+  const n = String(name || '').trim();
+  if (!n || NOT_A_STORE.test(n)) return '';
+  const hit = STORE_NAMES.find(([re]) => re.test(n));
+  return hit ? hit[1] : n.replace(/\.(com|in|co\.in)$/i, '').slice(0, 40);
+}
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120) || 'product';
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
 function monthToDate(m) {
@@ -119,6 +129,7 @@ module.exports = function tracker(ctx) {
       product_id INT UNSIGNED NULL,
       status ENUM('ok','missing','error') NOT NULL,
       tried_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)`);
+    await cleanUp().catch(e => console.error('clean-up skipped:', e.message));
     await db.query(`CREATE TABLE IF NOT EXISTS watches (
       id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
       user_id INT UNSIGNED NOT NULL,
@@ -129,6 +140,37 @@ module.exports = function tracker(ctx) {
       CONSTRAINT fk_watch_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       CONSTRAINT fk_watch_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE)`);
   }
+
+  // Fixes saved data: drops "stores" that are really price-comparison sites, merges store names
+  // written different ways (Amazon.in -> Amazon), and puts catalog products in their catalog category.
+  async function cleanUp() {
+    const [offers] = await db.query('SELECT product_id, store, price FROM product_offers');
+    for (const o of offers) {
+      const n = normStore(o.store);
+      if (n === o.store) continue;
+      if (n) {
+        const [[dup]] = await db.query('SELECT price FROM product_offers WHERE product_id = ? AND store = ?', [o.product_id, n]);
+        if (!dup) { await db.query('UPDATE product_offers SET store = ? WHERE product_id = ? AND store = ?', [n, o.product_id, o.store]); continue; }
+        if (o.price < dup.price) {
+          await db.query('DELETE FROM product_offers WHERE product_id = ? AND store = ?', [o.product_id, n]);
+          await db.query('UPDATE product_offers SET store = ? WHERE product_id = ? AND store = ?', [n, o.product_id, o.store]);
+          continue;
+        }
+      }
+      await db.query('DELETE FROM product_offers WHERE product_id = ? AND store = ?', [o.product_id, o.store]);
+    }
+    const [pts] = await db.query('SELECT DISTINCT store FROM price_points');
+    for (const { store: st } of pts) {
+      if (st === 'Lowest online') continue;
+      const n = normStore(st);
+      if (n === st) continue;
+      if (n) await db.query('UPDATE IGNORE price_points SET store = ? WHERE store = ?', [n, st]);
+      await db.query('DELETE FROM price_points WHERE store = ?', [st]);
+    }
+    await fixCategories();
+  }
+  const fixCategories = () => db.query(`UPDATE products p JOIN catalog_seed c ON c.product_id = p.id
+    SET p.category = c.category WHERE c.status = 'ok' AND p.category <> c.category`);
 
   // Look a product up in the stores' live listings (SearchAPI) and save it.
   async function lookupFromStores(input, pastedUrl) {
@@ -174,11 +216,14 @@ module.exports = function tracker(ctx) {
     // Only trust store links that really came back from the web search (or that the shopper pasted).
     const seen = new Set([...(out.sources || []), ...(pastedUrl ? [pastedUrl] : [])].flatMap(urlKeys));
     const offers = (Array.isArray(v.offers) ? v.offers : []).map(o => {
-      const store = clip(o && o.store, 40).trim(), price = Math.round(+(o && o.price) || 0);
       let url = String((o && o.url) || '');
+      const store = normStore(clip(o && o.store, 60)) || (url && !NOT_A_STORE.test(url) ? storeOfUrl(url) : '');
+      const price = Math.round(+(o && o.price) || 0);
+      if (NOT_A_STORE.test(url)) url = '';
       if (!(isProductUrl(store, url) && urlKeys(url).some(k => seen.has(k)))) url = '';
       return { store, price, url, in_stock: o && o.in_stock === false ? 0 : 1 };
-    }).filter(o => o.store && o.price > 0 && o.price < 10000000);
+    }).filter(o => o.store && o.price > 0 && o.price < 10000000)
+      .sort((a, b) => a.price - b.price).filter((o, i, all) => all.findIndex(x => x.store === o.store) === i);
     if (pastedUrl) {
       const ps = storeOfUrl(pastedUrl), hit = offers.find(o => o.store.toLowerCase() === ps.toLowerCase());
       if (hit && !hit.url) hit.url = pastedUrl;
@@ -368,7 +413,7 @@ module.exports = function tracker(ctx) {
           AND (EXISTS (SELECT 1 FROM watches w WHERE w.product_id = p.id) OR p.last_checked_at > NOW() - INTERVAL 30 DAY)
         ORDER BY watchers DESC, p.last_checked_at ASC LIMIT ?`, [max]);
       for (const r of rows) {
-        try { await lookupAndSave(r.name, null); }
+        try { await lookupAndSave(r.name, null); await fixCategories(); }
         catch (e) {
           console.error('refresh failed for', r.id, e.message);
           if (limited(e)) { pauseUntil = Date.now() + 30 * 60 * 1000; break; }
@@ -399,7 +444,7 @@ module.exports = function tracker(ctx) {
         let status = 'ok', id = null;
         try {
           id = await lookupAndSave(name, null);
-          await db.execute(`UPDATE products SET category = ? WHERE id = ? AND (category IS NULL OR category = 'Other electronics')`, [cat, id]);
+          await db.execute(`UPDATE products SET category = ? WHERE id = ?`, [cat, id]);
         } catch (e) {
           status = e.code === 'not_found' || e.code === 'not_electronics' ? 'missing' : 'error';
           console.error('catalog add failed:', name, '-', e.message);
